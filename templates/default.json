@@ -1,0 +1,61 @@
+{
+  "client": "default",
+  "templates": {
+    "initial": {
+      "name": "Initial outreach",
+      "subject": "Paid Collaboration: {{campaign_name}}",
+      "body": "{{greeting}}\n\nI'm {{sender_name}} from {{company_name}}. We're developing a creator campaign for {{client_name}}'s upcoming product launch.\n\n{{campaign_brief}}\n\nCampaign Scope:\nFor this paid collaboration, we are considering creative short-form videos of 60 seconds or longer. Selected creators will receive the product as a gift to experience firsthand, and the anticipated paid media usage period is 30-60 days.\n\nIf you're interested and available for the {{campaign_period}} campaign, could you please share your standard rates or media kit?\n\nWe look forward to the opportunity to work together.\n\nBest,\n{{sender_name}}\n{{sender_title}}\n{{company_name}}",
+      "required": ["greeting", "sender_name", "company_name", "client_name", "campaign_name", "campaign_brief", "campaign_period"],
+      "optional": ["sender_title"]
+    },
+    "followup_1": {
+      "name": "Follow-up 1",
+      "subject": "{{original_subject}}",
+      "body": "{{greeting}}\n\nI wanted to follow up on my previous email regarding a paid creator collaboration for {{client_name}}'s {{campaign_period}} product launch.\n\nWe'd love to explore the opportunity to work with you. If you're interested, could you please share your availability, standard rates, or media kit?\n\nWe look forward to the opportunity to work together.\n\nBest,\n{{sender_name}}\n{{sender_title}}\n{{company_name}}",
+      "required": ["greeting", "sender_name", "company_name", "client_name", "campaign_period", "original_subject"],
+      "optional": ["sender_title"]
+    },
+    "followup_2": {
+      "name": "Follow-up 2 (final)",
+      "subject": "{{original_subject}}",
+      "body": "{{greeting}}\n\nOne last follow-up on the paid {{client_name}} creator campaign for {{campaign_period}}. We'd love to explore whether this opportunity could be a fit for you.\n\nIf you're interested, please share your availability, standard rates or media kit. If the timing isn't right, no worries—just let us know.\n\nThanks again for considering it!\n\nBest,\n{{sender_name}}\n{{sender_title}}\n{{company_name}}",
+      "required": ["greeting", "sender_name", "company_name", "client_name", "campaign_period", "original_subject"],
+      "optional": ["sender_title"]
+    },
+    "reply": {
+      "name": "Reply to interested creator",
+      "subject": "Re: {{original_subject}}",
+      "body": "{{greeting}}\n\nThank you for your interest in the {{campaign_name}} campaign!\n\n{{reply_body}}\n\nBest,\n{{sender_name}}\n{{sender_title}}\n{{company_name}}",
+      "required": ["greeting", "sender_name", "company_name", "campaign_name", "reply_body", "original_subject"],
+      "optional": ["sender_title"]
+    },
+    "meeting": {
+      "name": "Meeting request",
+      "subject": "Re: {{original_subject}}",
+      "body": "{{greeting}}\n\nThank you for your interest! We'd love to schedule a quick call to discuss the campaign in detail.\n\n{{scheduling_details}}\n\nPlease let us know which time works best, or feel free to use this link to book directly: {{scheduling_link}}\n\nLooking forward to connecting!\n\nBest,\n{{sender_name}}\n{{sender_title}}\n{{company_name}}",
+      "required": ["greeting", "sender_name", "company_name", "original_subject", "scheduling_details"],
+      "optional": ["sender_title", "scheduling_link"]
+    },
+    "nda": {
+      "name": "NDA request",
+      "subject": "Re: {{original_subject}}",
+      "body": "{{greeting}}\n\nWe're excited to move forward with the collaboration! Before we share the full creative brief and campaign details, we'll need a signed NDA.\n\n{{nda_details}}\n\nPlease review and sign at your earliest convenience. If you have any questions, don't hesitate to reach out.\n\nBest,\n{{sender_name}}\n{{sender_title}}\n{{company_name}}",
+      "required": ["greeting", "sender_name", "company_name", "original_subject", "nda_details"],
+      "optional": ["sender_title"]
+    },
+    "contract": {
+      "name": "Contract for signature",
+      "subject": "Re: {{original_subject}}",
+      "body": "{{greeting}}\n\nPlease find attached the collaboration agreement for the {{campaign_name}} campaign.\n\n{{contract_summary}}\n\nPlease review and sign the agreement. {{acceptance_instructions}}\n\nIf you have any questions or suggested changes, please let us know.\n\nBest,\n{{sender_name}}\n{{sender_title}}\n{{company_name}}",
+      "required": ["greeting", "sender_name", "company_name", "campaign_name", "original_subject", "contract_summary", "acceptance_instructions"],
+      "optional": ["sender_title"]
+    },
+    "nudge": {
+      "name": "Signature reminder",
+      "subject": "Re: {{original_subject}}",
+      "body": "{{greeting}}\n\nJust a friendly follow-up regarding the {{document_type}} we sent on {{sent_date}}. We want to make sure you've had a chance to review it.\n\nIf you have any questions or need any changes, please don't hesitate to reach out. We're happy to discuss.\n\n{{nudge_details}}\n\nBest,\n{{sender_name}}\n{{sender_title}}\n{{company_name}}",
+      "required": ["greeting", "sender_name", "company_name", "original_subject", "document_type", "sent_date"],
+      "optional": ["sender_title", "nudge_details"]
+    }
+  }
+}

@@ -1,0 +1,26 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env*
+*.sqlite*
+*.db*
+*.csv
+*.zip
+*.tar.gz
+*.pem
+*.key
+*credentials*
+*token*.json
+production-config.json
+state/
+work/
+reports/
+receipts/
+private/
+.DS_Store
+_eval_output/
+
+# Dashboard
+dashboard/node_modules/
+dashboard/.next/
+dashboard/out/

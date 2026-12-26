@@ -1,0 +1,51 @@
+"""FastAPI server wrapping the creator outreach agent modules."""
+import os
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from api import deps
+from api.routers import (
+    pilot_router,
+    tracker_router,
+    negotiations_router,
+    meetings_router,
+    contracts_router,
+    simulator_router,
+    evals_router,
+    deploy_router,
+    templates_router,
+)
+
+_agent_root = Path(__file__).resolve().parent.parent.parent
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    db_path = os.environ.get("DB_PATH", str(_agent_root / "pilot.db"))
+    config_path = os.environ.get("CONFIG_PATH", str(_agent_root / "tests" / "config.json"))
+    deps.init(db_path, config_path)
+    yield
+
+
+app = FastAPI(title="Creator Outreach Dashboard API", lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(pilot_router.router, prefix="/api/pilot", tags=["pilot"])
+app.include_router(tracker_router.router, prefix="/api/tracker", tags=["tracker"])
+app.include_router(negotiations_router.router, prefix="/api/negotiations", tags=["negotiations"])
+app.include_router(meetings_router.router, prefix="/api/meetings", tags=["meetings"])
+app.include_router(contracts_router.router, prefix="/api/contracts", tags=["contracts"])
+app.include_router(simulator_router.router, prefix="/api/simulator", tags=["simulator"])
+app.include_router(evals_router.router, prefix="/api/evals", tags=["evals"])
+app.include_router(deploy_router.router, prefix="/api/deploy", tags=["deploy"])
+app.include_router(templates_router.router, prefix="/api/templates", tags=["templates"])

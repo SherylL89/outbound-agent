@@ -1,0 +1,19 @@
+name: Offline checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -v
+      - run: python simulator.py --creators 30 --seed 42 --output-dir _eval_output --temporal
+      - run: python eval_runner.py --eval-dir _eval_output/evals --threshold classification=0.80 extraction=0.70
+      - run: python deploy.py validate tests/config.json
+      - run: python demo.py
