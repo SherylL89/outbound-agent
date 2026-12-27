@@ -1,11 +1,30 @@
 import asyncio
+import hashlib
 import json
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from fastapi import APIRouter
 from pydantic import BaseModel
 
 from api import deps
+
+_FIRST_NAMES = [
+    "Emma", "Liam", "Olivia", "Noah", "Ava", "William", "Sophia", "James", "Isabella",
+    "Oliver", "Mia", "Elijah", "Charlotte", "Benjamin", "Amelia", "Lucas", "Evelyn",
+    "Mason", "Abigail", "Logan", "Emily", "Alexander", "Ethan", "Sofia", "Jackson",
+    "Victoria", "Sebastian", "Ella", "Michael", "Scarlett", "Caden", "Grace", "Caleb",
+    "Chloe", "Owen", "Penelope", "Ryan", "Layla", "Nathan", "Zoey", "Jack", "Nora",
+    "Luke", "Lily", "Gabriel", "Eleanor", "Carter", "Madison", "Owen", "Aria",
+]
+_LAST_NAMES = [
+    "Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller", "Davis",
+    "Rodriguez", "Martinez", "Hernandez", "Lopez", "Gonzalez", "Wilson", "Anderson",
+    "Thomas", "Taylor", "Moore", "Jackson", "Martin", "Lee", "Perez", "Thompson",
+    "White", "Harris", "Sanchez", "Clark", "Ramirez", "Lewis", "Robinson", "Walker",
+    "Young", "Allen", "King", "Wright", "Scott", "Torres", "Nguyen", "Hill", "Flores",
+    "Green", "Adams", "Nelson", "Baker", "Hall", "Rivera", "Campbell", "Mitchell",
+    "Carter", "Roberts",
+]
 
 router = APIRouter()
 
@@ -124,4 +143,344 @@ async def run_simulation(req: SimRequest):
         "summary": result["summary"],
         "eval_counts": {k: len(v) for k, v in result.get("eval_data", {}).items()},
         "daily_events_count": len(result.get("daily_events", [])),
+    }
+
+
+class PopulateRequest(BaseModel):
+    seed: int = 42
+    contacts_per_member: int = 25
+    clear_existing: bool = True
+
+
+@router.post("/populate")
+def populate_team_simulation(req: PopulateRequest):
+    """Populate database with realistic team CRM data across all 8 workflow stages."""
+    import random
+
+    rng = random.Random(req.seed)
+    p = deps.get_pilot()
+    db = p.db
+    now_dt = datetime.now(timezone.utc)
+
+    def ts(days_back: float, jitter: float = 1.5) -> str:
+        d = days_back + rng.uniform(0, jitter)
+        return (now_dt - timedelta(days=d)).replace(microsecond=0).isoformat()
+
+    def future_ts(days_ahead: float, jitter: float = 1.0) -> str:
+        d = days_ahead + rng.uniform(0, jitter)
+        return (now_dt + timedelta(days=d)).replace(microsecond=0).isoformat()
+
+    def fp(payload: dict) -> str:
+        return hashlib.sha256(
+            json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+        ).hexdigest()
+
+    if req.clear_existing:
+        # Delete in FK-safe order: children before parents
+        db.execute(
+            "DELETE FROM meeting_slots WHERE meeting IN "
+            "(SELECT id FROM meetings WHERE creator IN "
+            "(SELECT id FROM creators WHERE batch='TEAM-SIM'))"
+        )
+        db.execute(
+            "DELETE FROM meetings WHERE creator IN "
+            "(SELECT id FROM creators WHERE batch='TEAM-SIM')"
+        )
+        db.execute(
+            "DELETE FROM negotiation_rounds WHERE negotiation IN "
+            "(SELECT id FROM negotiations WHERE creator IN "
+            "(SELECT id FROM creators WHERE batch='TEAM-SIM'))"
+        )
+        db.execute(
+            "DELETE FROM negotiations WHERE creator IN "
+            "(SELECT id FROM creators WHERE batch='TEAM-SIM')"
+        )
+        db.execute(
+            "DELETE FROM contracts WHERE creator IN "
+            "(SELECT id FROM creators WHERE batch='TEAM-SIM')"
+        )
+        db.execute(
+            "DELETE FROM approvals WHERE action IN "
+            "(SELECT id FROM actions WHERE creator IN "
+            "(SELECT id FROM creators WHERE batch='TEAM-SIM'))"
+        )
+        db.execute(
+            "DELETE FROM actions WHERE creator IN "
+            "(SELECT id FROM creators WHERE batch='TEAM-SIM')"
+        )
+        db.execute(
+            "DELETE FROM events WHERE creator IN "
+            "(SELECT id FROM creators WHERE batch='TEAM-SIM')"
+        )
+        db.execute(
+            "DELETE FROM milestones WHERE creator IN "
+            "(SELECT id FROM creators WHERE batch='TEAM-SIM')"
+        )
+        db.execute("DELETE FROM creators WHERE batch='TEAM-SIM'")
+        db.commit()
+
+    team = ["Alice Chen", "Bob Kim", "Carol Liu", "David Park", "Emma Wang"]
+
+    # Stage distribution per member (sums to contacts_per_member ≈ 25)
+    # 30% sourced/outreach_sent, 25% replied, 20% negotiating, 10% meeting, 10% contracting, 5% closed
+    n = req.contacts_per_member
+    base_plan = [
+        ("sourced", 0.15),
+        ("outreach_sent", 0.15),
+        ("replied", 0.25),
+        ("negotiating", 0.20),
+        ("meeting", 0.10),
+        ("contracting", 0.10),
+        ("closed_won", 0.025),
+        ("closed_lost", 0.025),
+    ]
+
+    def build_stage_plan(total: int) -> list:
+        counts = [(s, max(1, round(total * pct))) for s, pct in base_plan]
+        # Adjust last bucket so total is exact
+        allocated = sum(c for _, c in counts)
+        diff = total - allocated
+        last_stage, last_count = counts[-1]
+        counts[-1] = (last_stage, max(0, last_count + diff))
+        result = []
+        for stage, count in counts:
+            result.extend([stage] * count)
+        return result
+
+    used_names: set = set()
+
+    def gen_name() -> str:
+        for _ in range(1000):
+            fn = rng.choice(_FIRST_NAMES)
+            ln = rng.choice(_LAST_NAMES)
+            name = f"{fn} {ln}"
+            if name not in used_names:
+                used_names.add(name)
+                return name
+        return f"Creator {uuid.uuid4().hex[:6]}"
+
+    created_total = 0
+
+    for owner in team:
+        stage_list = build_stage_plan(n)
+
+        for stage in stage_list:
+            is_overdue = rng.random() < 0.25
+
+            name = gen_name()
+            handle = name.lower().replace(" ", ".") + str(rng.randint(10, 99))
+            email = f"{handle}@example.com"
+            cid = "CR-" + uuid.uuid4().hex[:12]
+
+            # --- Creator record fields by stage ---
+            creator_stage = "outreach"
+            sent_count = 0
+            last_sent = None
+            last_inbound = None
+            next_action = "Send initial outreach email"
+
+            if stage == "sourced":
+                pass  # all defaults
+
+            elif stage == "outreach_sent":
+                sent_count = rng.randint(1, 2)
+                last_sent = ts(rng.randint(5, 14) if is_overdue else rng.randint(1, 3))
+                next_action = "Await reply" if sent_count == 1 else "Sequence complete; await reply"
+
+            elif stage == "replied":
+                creator_stage = "reply_received"
+                sent_count = rng.randint(1, 2)
+                last_sent = ts(rng.randint(14, 30))
+                last_inbound = ts(rng.randint(5, 14) if is_overdue else rng.randint(1, 3))
+                next_action = "Review reply and recommend next step"
+
+            elif stage == "negotiating":
+                creator_stage = "reply_received"
+                sent_count = 1
+                last_sent = ts(rng.randint(21, 45))
+                last_inbound = ts(rng.randint(10, 25))
+                next_action = "Continue negotiation"
+
+            elif stage == "meeting":
+                creator_stage = "reply_received"
+                sent_count = 1
+                last_sent = ts(rng.randint(21, 45))
+                last_inbound = ts(rng.randint(10, 20))
+                next_action = "Confirm or prepare for meeting"
+
+            elif stage == "contracting":
+                creator_stage = "reply_received"
+                sent_count = 1
+                last_sent = ts(rng.randint(30, 60))
+                last_inbound = ts(rng.randint(14, 30))
+                next_action = "Send contract for review"
+
+            elif stage == "closed_won":
+                creator_stage = "closed"
+                sent_count = 1
+                last_sent = ts(rng.randint(45, 75))
+                last_inbound = ts(rng.randint(30, 60))
+                next_action = "Complete"
+
+            elif stage == "closed_lost":
+                creator_stage = "closed"
+                sent_count = rng.randint(1, 3)
+                last_sent = ts(rng.randint(30, 60))
+                next_action = "Complete"
+
+            db.execute(
+                "INSERT OR IGNORE INTO creators"
+                "(id, name, email, batch, stage, sent_count, last_sent, last_inbound, owner, next_action) "
+                "VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (cid, name, email, "TEAM-SIM", creator_stage, sent_count,
+                 last_sent, last_inbound, owner, next_action),
+            )
+
+            # --- Actions (sent emails) ---
+            if sent_count > 0:
+                action_at = last_sent or ts(rng.randint(14, 45))
+                payload_dict = {
+                    "to": email,
+                    "from": "outreach@example.com",
+                    "subject": f"Campaign Partnership Opportunity",
+                    "body": (
+                        f"Hi {name.split()[0]},\n\nWe'd love to collaborate with you "
+                        f"on an upcoming campaign.\n\nBest regards"
+                    ),
+                }
+                db.execute(
+                    "INSERT OR IGNORE INTO actions"
+                    "(id, creator, kind, version, payload, hash, status, created_at) "
+                    "VALUES(?, ?, ?, ?, ?, ?, ?, ?)",
+                    ("RC-" + uuid.uuid4().hex[:12], cid, "initial", 1,
+                     json.dumps(payload_dict), fp(payload_dict), "sent", action_at),
+                )
+
+            # --- Events (inbound replies) ---
+            if last_inbound:
+                evt_id = "EVT-" + uuid.uuid4().hex[:12]
+                evt_payload = {
+                    "id": evt_id,
+                    "from": email,
+                    "subject": "Re: Campaign Partnership Opportunity",
+                    "body": "Hi! Thanks for reaching out. I'd love to learn more about this.",
+                    "labels": ["interested"],
+                    "confidence": round(rng.uniform(0.85, 0.99), 2),
+                    "received_at": last_inbound,
+                    "evidence": "Creator expressed interest in collaboration",
+                }
+                db.execute(
+                    "INSERT OR IGNORE INTO events(id, creator, received_at, payload) "
+                    "VALUES(?, ?, ?, ?)",
+                    (evt_id, cid, last_inbound, json.dumps(evt_payload)),
+                )
+
+            # --- Negotiation records ---
+            if stage in ("negotiating", "meeting", "contracting", "closed_won"):
+                neg_id = "NEG-" + uuid.uuid4().hex[:12]
+                budget = float(rng.randint(2000, 15000))
+                neg_created = ts(rng.randint(10, 25))
+
+                if stage == "negotiating":
+                    neg_status = rng.choice(["open", "quote_received", "counter_sent", "revised_received"])
+                    neg_updated = ts(rng.randint(7, 14) if is_overdue else rng.randint(1, 6))
+                elif stage == "meeting":
+                    neg_status = rng.choice(["open", "quote_received"])
+                    neg_updated = ts(rng.randint(5, 10))
+                else:  # contracting / closed_won
+                    neg_status = "agreed"
+                    neg_updated = ts(rng.randint(14, 30))
+
+                db.execute(
+                    "INSERT OR IGNORE INTO negotiations"
+                    "(id, creator, status, budget_limit, budget_currency, "
+                    "auto_approve_pct, escalation_pct, created_at, updated_at) "
+                    "VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (neg_id, cid, neg_status, budget, "USD", 1.0, 2.0, neg_created, neg_updated),
+                )
+
+                # Negotiation rounds
+                num_rounds = rng.randint(1, 3) if stage == "negotiating" else rng.randint(2, 4)
+                round_states = ["quote", "counter", "revised", "agreed"]
+                for seq in range(1, num_rounds + 1):
+                    rstate = round_states[min(seq - 1, len(round_states) - 1)]
+                    if seq == num_rounds and neg_status == "agreed":
+                        rstate = "agreed"
+                    amount = float(rng.randint(500, int(budget)))
+                    actor = "creator" if seq % 2 == 1 else owner
+                    round_at = ts(max(1, rng.randint(5, 20) - seq * 2))
+                    db.execute(
+                        "INSERT OR IGNORE INTO negotiation_rounds"
+                        "(id, negotiation, seq, state, amount, currency, actor, notes, evidence, created_at) "
+                        "VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        ("NR-" + uuid.uuid4().hex[:12], neg_id, seq, rstate,
+                         amount, "USD", actor, f"Round {seq}", "", round_at),
+                    )
+
+            # --- Meeting records ---
+            if stage == "meeting":
+                mtg_id = "MTG-" + uuid.uuid4().hex[:12]
+                mtg_proposed = ts(rng.randint(7, 14) if is_overdue else rng.randint(1, 6))
+                mtg_status = rng.choice(["proposed", "confirmed"])
+                confirmed_slot = future_ts(rng.randint(2, 7)) if mtg_status == "confirmed" else None
+                db.execute(
+                    "INSERT OR IGNORE INTO meetings"
+                    "(id, creator, status, proposed_at, confirmed_slot) "
+                    "VALUES(?, ?, ?, ?, ?)",
+                    (mtg_id, cid, mtg_status, mtg_proposed, confirmed_slot),
+                )
+                # Proposed slots
+                for _ in range(2):
+                    slot = future_ts(rng.randint(2, 14))
+                    db.execute(
+                        "INSERT OR IGNORE INTO meeting_slots VALUES(?, ?)", (mtg_id, slot)
+                    )
+
+            # --- Contract records ---
+            if stage in ("contracting", "closed_won"):
+                ctr_id = "CTR-" + uuid.uuid4().hex[:12]
+                ctr_created = ts(rng.randint(14, 30))
+                amount = float(rng.randint(500, 10000))
+
+                if stage == "closed_won":
+                    ctr_status = rng.choice(["signed", "verified"])
+                    sent_at_ctr = ts(rng.randint(21, 35))
+                    signed_at = ts(rng.randint(7, 21))
+                    verified_at = ts(rng.randint(1, 7)) if ctr_status == "verified" else None
+                else:
+                    ctr_status = rng.choice(["draft", "sent", "viewed"])
+                    sent_at_ctr = ts(rng.randint(7, 21)) if ctr_status in ("sent", "viewed") else None
+                    signed_at = None
+                    verified_at = None
+
+                db.execute(
+                    "INSERT OR IGNORE INTO contracts"
+                    "(id, creator, kind, status, amount, currency, "
+                    "sent_at, signed_at, verified_at, created_at) "
+                    "VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (ctr_id, cid, "contract", ctr_status, amount, "USD",
+                     sent_at_ctr, signed_at, verified_at, ctr_created),
+                )
+
+            created_total += 1
+
+    db.commit()
+
+    # Return summary
+    total_in_db = db.execute(
+        "SELECT COUNT(*) FROM creators WHERE batch='TEAM-SIM'"
+    ).fetchone()[0]
+    stage_rows = db.execute(
+        "SELECT stage, COUNT(*) as cnt FROM creators WHERE batch='TEAM-SIM' GROUP BY stage"
+    ).fetchall()
+    owner_rows = db.execute(
+        "SELECT owner, COUNT(*) as cnt FROM creators WHERE batch='TEAM-SIM' GROUP BY owner"
+    ).fetchall()
+
+    return {
+        "created": created_total,
+        "total_in_db": total_in_db,
+        "team_members": team,
+        "db_stage_distribution": {r["stage"]: r["cnt"] for r in stage_rows},
+        "owner_distribution": {r["owner"]: r["cnt"] for r in owner_rows},
     }

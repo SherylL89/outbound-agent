@@ -113,7 +113,7 @@ class SQLiteConnection:
     backend = "sqlite"
 
     def __init__(self, path):
-        self._conn = sqlite3.connect(path, timeout=20)
+        self._conn = sqlite3.connect(path, timeout=20, check_same_thread=False)
         self._conn.row_factory = sqlite3.Row
 
     def execute(self, sql, params=()):
