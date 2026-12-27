@@ -373,7 +373,8 @@ def populate_team_simulation(req: PopulateRequest = Body(default=PopulateRequest
                     "(id, creator, kind, version, payload, hash, status, created_at) "
                     "VALUES(?, ?, ?, ?, ?, ?, ?, ?)",
                     ("RC-" + uuid.uuid4().hex[:12], cid, pending_kind, 1,
-                     json.dumps(pending_payload), fp(pending_payload), "pending", now),
+                     json.dumps(pending_payload), fp(pending_payload), "pending",
+                     now_dt.isoformat()),
                 )
 
             # --- Events (inbound replies) ---
