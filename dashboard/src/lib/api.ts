@@ -1,4 +1,7 @@
-const BASE = process.env.NEXT_PUBLIC_API_URL || "";
+// Client fetches go through the Next.js rewrite proxy (/api/* → backend),
+// so BASE should be empty on the client. NEXT_PUBLIC_API_URL is only used
+// by next.config.ts to configure the rewrite destination.
+const BASE = "";
 
 export class ApiError extends Error {
   constructor(
