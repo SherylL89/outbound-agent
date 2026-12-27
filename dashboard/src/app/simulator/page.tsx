@@ -105,40 +105,32 @@ export default function SimulatorPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight" style={{ color: "#10130c" }}>
-          Data Simulator
-        </h1>
-        <p className="mt-1 text-sm" style={{ color: "#5a6052" }}>
+        <h1 className="text-2xl font-semibold tracking-tight">Data Simulator</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
           Generate synthetic creator data to test the outreach pipeline.
         </p>
       </div>
 
-      <Card style={{ borderRadius: "16px", border: "1px solid #e8e8e1" }}>
+      <Card className="rounded-2xl">
         <CardHeader>
-          <CardTitle className="text-base font-semibold" style={{ color: "#10130c" }}>
-            Configuration
-          </CardTitle>
+          <CardTitle className="text-base">Configuration</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <label className="text-sm font-medium" style={{ color: "#4d5247" }}>Campaign ID</label>
+              <label className="text-sm font-medium text-muted-foreground">Campaign ID</label>
               <Input
                 value={config.campaign_id}
-                onChange={(e) =>
-                  setConfig({ ...config, campaign_id: e.target.value })
-                }
+                onChange={(e) => setConfig({ ...config, campaign_id: e.target.value })}
               />
             </div>
             <div>
-              <label className="text-sm font-medium" style={{ color: "#4d5247" }}>
+              <label className="text-sm font-medium text-muted-foreground">
                 Number of Creators: {config.num_creators}
               </label>
               <Slider
                 value={[config.num_creators]}
-                onValueChange={(v) =>
-                  setConfig({ ...config, num_creators: Array.isArray(v) ? v[0] : v })
-                }
+                onValueChange={(v) => setConfig({ ...config, num_creators: Array.isArray(v) ? v[0] : v })}
                 min={5}
                 max={200}
                 step={5}
@@ -146,14 +138,12 @@ export default function SimulatorPage() {
               />
             </div>
             <div>
-              <label className="text-sm font-medium" style={{ color: "#4d5247" }}>
+              <label className="text-sm font-medium text-muted-foreground">
                 Budget per Creator: ${config.budget_per_creator}
               </label>
               <Slider
                 value={[config.budget_per_creator]}
-                onValueChange={(v) =>
-                  setConfig({ ...config, budget_per_creator: Array.isArray(v) ? v[0] : v })
-                }
+                onValueChange={(v) => setConfig({ ...config, budget_per_creator: Array.isArray(v) ? v[0] : v })}
                 min={500}
                 max={25000}
                 step={500}
@@ -163,34 +153,28 @@ export default function SimulatorPage() {
           </div>
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <label className="text-sm font-medium" style={{ color: "#4d5247" }}>Seed</label>
+              <label className="text-sm font-medium text-muted-foreground">Seed</label>
               <Input
                 type="number"
                 value={config.seed}
-                onChange={(e) =>
-                  setConfig({ ...config, seed: parseInt(e.target.value) || 0 })
-                }
+                onChange={(e) => setConfig({ ...config, seed: parseInt(e.target.value) || 0 })}
               />
             </div>
             <div className="flex items-center gap-3">
               <Switch
                 checked={config.temporal}
-                onCheckedChange={(v) =>
-                  setConfig({ ...config, temporal: v })
-                }
+                onCheckedChange={(v) => setConfig({ ...config, temporal: v })}
               />
-              <label className="text-sm font-medium" style={{ color: "#4d5247" }}>Temporal mode</label>
+              <label className="text-sm font-medium">Temporal mode</label>
             </div>
             {config.temporal && (
               <div>
-                <label className="text-sm font-medium" style={{ color: "#4d5247" }}>
+                <label className="text-sm font-medium text-muted-foreground">
                   Duration: {config.duration_days} days
                 </label>
                 <Slider
                   value={[config.duration_days]}
-                  onValueChange={(v) =>
-                    setConfig({ ...config, duration_days: Array.isArray(v) ? v[0] : v })
-                  }
+                  onValueChange={(v) => setConfig({ ...config, duration_days: Array.isArray(v) ? v[0] : v })}
                   min={7}
                   max={180}
                   step={7}
@@ -203,21 +187,18 @@ export default function SimulatorPage() {
           <button
             onClick={handleGenerate}
             disabled={running}
-            className="w-full py-3 text-sm font-semibold rounded-full transition-colors disabled:opacity-50"
-            style={{ background: "#d6f24b", color: "#10130c" }}
+            className="w-full rounded-full py-3 text-sm font-semibold transition-colors disabled:opacity-50"
+            style={{ background: "var(--lime)", color: "var(--on-lime)" }}
           >
             {running ? "Generating..." : "Generate Data"}
           </button>
 
-          {error && (
-            <p className="text-sm text-red-500">{error}</p>
-          )}
+          {error && <p className="text-sm text-red-500">{error}</p>}
         </CardContent>
       </Card>
 
       {result && (
         <>
-          {/* Summary stats */}
           <div className="grid grid-cols-4 gap-4">
             {[
               { label: "Creators", value: result.summary.num_creators },
@@ -225,35 +206,23 @@ export default function SimulatorPage() {
               { label: "Contracts Signed", value: result.summary.contracts_signed },
               { label: "Total Agreed Spend", value: `$${result.summary.total_agreed_spend.toLocaleString()}` },
             ].map((stat) => (
-              <Card key={stat.label} style={{ borderRadius: "16px", border: "1px solid #e8e8e1" }}>
+              <Card key={stat.label} className="rounded-2xl">
                 <CardContent className="pt-4 text-center">
-                  <div className="text-2xl font-bold" style={{ color: "#10130c" }}>
-                    {stat.value}
-                  </div>
-                  <p className="text-sm" style={{ color: "#5a6052" }}>{stat.label}</p>
+                  <div className="text-2xl font-bold">{stat.value}</div>
+                  <p className="text-sm text-muted-foreground">{stat.label}</p>
                 </CardContent>
               </Card>
             ))}
           </div>
 
-          {/* Charts */}
           <div className="grid grid-cols-2 gap-6">
-            <Card style={{ borderRadius: "16px", border: "1px solid #e8e8e1" }}>
-              <CardHeader>
-                <CardTitle className="text-base font-semibold" style={{ color: "#10130c" }}>
-                  Stage Distribution
-                </CardTitle>
-              </CardHeader>
+            <Card className="rounded-2xl">
+              <CardHeader><CardTitle className="text-base">Stage Distribution</CardTitle></CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={300}>
                   <BarChart data={stageData} layout="vertical">
                     <XAxis type="number" tick={{ fontSize: 12, fill: "#5a6052" }} />
-                    <YAxis
-                      type="category"
-                      dataKey="name"
-                      width={160}
-                      tick={{ fontSize: 12, fill: "#5a6052" }}
-                    />
+                    <YAxis type="category" dataKey="name" width={160} tick={{ fontSize: 12, fill: "#5a6052" }} />
                     <Tooltip contentStyle={tooltipStyle} />
                     <Bar dataKey="count" fill="#d6f24b" radius={[0, 6, 6, 0]} />
                   </BarChart>
@@ -261,29 +230,13 @@ export default function SimulatorPage() {
               </CardContent>
             </Card>
 
-            <Card style={{ borderRadius: "16px", border: "1px solid #e8e8e1" }}>
-              <CardHeader>
-                <CardTitle className="text-base font-semibold" style={{ color: "#10130c" }}>
-                  Reply Types
-                </CardTitle>
-              </CardHeader>
+            <Card className="rounded-2xl">
+              <CardHeader><CardTitle className="text-base">Reply Types</CardTitle></CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={300}>
                   <PieChart>
-                    <Pie
-                      data={replyData}
-                      dataKey="value"
-                      nameKey="name"
-                      cx="50%"
-                      cy="50%"
-                      outerRadius={100}
-                    >
-                      {replyData.map((_, i) => (
-                        <Cell
-                          key={i}
-                          fill={PIE_COLORS[i % PIE_COLORS.length]}
-                        />
-                      ))}
+                    <Pie data={replyData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={100}>
+                      {replyData.map((_, i) => <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />)}
                     </Pie>
                     <Tooltip contentStyle={tooltipStyle} />
                     <Legend />
@@ -292,29 +245,13 @@ export default function SimulatorPage() {
               </CardContent>
             </Card>
 
-            <Card style={{ borderRadius: "16px", border: "1px solid #e8e8e1" }}>
-              <CardHeader>
-                <CardTitle className="text-base font-semibold" style={{ color: "#10130c" }}>
-                  Negotiation Outcomes
-                </CardTitle>
-              </CardHeader>
+            <Card className="rounded-2xl">
+              <CardHeader><CardTitle className="text-base">Negotiation Outcomes</CardTitle></CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={250}>
                   <PieChart>
-                    <Pie
-                      data={negotiationData}
-                      dataKey="value"
-                      nameKey="name"
-                      cx="50%"
-                      cy="50%"
-                      outerRadius={80}
-                    >
-                      {negotiationData.map((_, i) => (
-                        <Cell
-                          key={i}
-                          fill={PIE_COLORS[i % PIE_COLORS.length]}
-                        />
-                      ))}
+                    <Pie data={negotiationData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80}>
+                      {negotiationData.map((_, i) => <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />)}
                     </Pie>
                     <Tooltip contentStyle={tooltipStyle} />
                     <Legend />
@@ -323,42 +260,25 @@ export default function SimulatorPage() {
               </CardContent>
             </Card>
 
-            <Card style={{ borderRadius: "16px", border: "1px solid #e8e8e1" }}>
-              <CardHeader>
-                <CardTitle className="text-base font-semibold" style={{ color: "#10130c" }}>
-                  Eval Data Generated
-                </CardTitle>
-              </CardHeader>
+            <Card className="rounded-2xl">
+              <CardHeader><CardTitle className="text-base">Eval Data Generated</CardTitle></CardHeader>
               <CardContent>
                 <div className="space-y-2">
                   {Object.entries(result.eval_counts).map(([track, count]) => (
-                    <div
-                      key={track}
-                      className="flex items-center justify-between px-3 py-2 text-sm"
-                      style={{ borderRadius: "10px", border: "1px solid #e8e8e1" }}
-                    >
-                      <span className="font-medium" style={{ color: "#10130c" }}>
-                        {track.replace(/_/g, " ")}
-                      </span>
-                      <Badge variant="outline" style={{ borderColor: "#e8e8e1", color: "#5a6052" }}>
-                        {count} samples
-                      </Badge>
+                    <div key={track} className="flex items-center justify-between rounded-xl border px-3 py-2 text-sm">
+                      <span className="font-medium">{track.replace(/_/g, " ")}</span>
+                      <Badge variant="outline">{count} samples</Badge>
                     </div>
                   ))}
                   {result.daily_events_count > 0 && (
-                    <div
-                      className="flex items-center justify-between px-3 py-2 text-sm"
-                      style={{ borderRadius: "10px", border: "1px solid #e8e8e1" }}
-                    >
-                      <span className="font-medium" style={{ color: "#10130c" }}>daily events</span>
-                      <Badge variant="outline" style={{ borderColor: "#e8e8e1", color: "#5a6052" }}>
-                        {result.daily_events_count} events
-                      </Badge>
+                    <div className="flex items-center justify-between rounded-xl border px-3 py-2 text-sm">
+                      <span className="font-medium">daily events</span>
+                      <Badge variant="outline">{result.daily_events_count} events</Badge>
                     </div>
                   )}
                 </div>
                 {result.summary.temporal && (
-                  <div className="mt-4 text-sm" style={{ color: "#5a6052" }}>
+                  <div className="mt-4 text-sm text-muted-foreground">
                     <p>
                       Duration: {result.summary.temporal.duration_days} days |
                       Active days: {result.summary.temporal.active_days} |

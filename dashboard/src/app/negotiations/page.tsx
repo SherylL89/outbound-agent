@@ -151,8 +151,8 @@ export default function NegotiationsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight" style={{ color: "#10130c" }}>Negotiations</h1>
-        <p className="mt-1 text-sm" style={{ color: "#5a6052" }}>Track deal progress across all active creators.</p>
+        <h1 className="text-2xl font-semibold tracking-tight">Negotiations</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Track deal progress across all active creators.</p>
       </div>
 
       {isLoading ? (

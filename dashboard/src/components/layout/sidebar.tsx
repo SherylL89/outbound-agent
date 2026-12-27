@@ -10,10 +10,7 @@ function NavSection({ title, items }: { title: string; items: NavItem[] }) {
   const pathname = usePathname();
   return (
     <div className="mb-4">
-      <h3
-        className="mb-1 px-3 font-mono uppercase"
-        style={{ color: "#5a6052", fontSize: "11px", letterSpacing: "0.08em" }}
-      >
+      <h3 className="sidebar-label mb-1 px-3 font-mono uppercase">
         {title}
       </h3>
       <nav className="space-y-0.5">
@@ -27,16 +24,9 @@ function NavSection({ title, items }: { title: string; items: NavItem[] }) {
               key={item.href}
               href={item.href}
               className={cn(
-                "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                active
-                  ? ""
-                  : "hover:bg-white/60",
+                "sidebar-link flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                active ? "sidebar-link-active" : "",
               )}
-              style={
-                active
-                  ? { background: "#d6f24b", color: "#10130c" }
-                  : { color: "#4d5247" }
-              }
             >
               <item.icon className="h-4 w-4 shrink-0" />
               {item.label}
@@ -50,25 +40,13 @@ function NavSection({ title, items }: { title: string; items: NavItem[] }) {
 
 export function Sidebar() {
   return (
-    <aside
-      className="flex h-screen shrink-0 flex-col"
-      style={{ width: 240, background: "#f5f5f1", borderRight: "1px solid #e8e8e1" }}
-    >
+    <aside className="sidebar flex h-screen w-60 shrink-0 flex-col">
       {/* Brand */}
-      <div
-        className="flex h-14 items-center gap-2.5 px-4"
-        style={{ borderBottom: "1px solid #e8e8e1" }}
-      >
-        <div
-          className="flex h-7 w-7 items-center justify-center rounded-md"
-          style={{ background: "#d6f24b" }}
-        >
-          <Zap className="h-4 w-4" style={{ color: "#10130c" }} />
+      <div className="sidebar-brand flex h-14 items-center gap-2.5 px-4">
+        <div className="sidebar-icon flex h-7 w-7 items-center justify-center rounded-md">
+          <Zap className="h-4 w-4" />
         </div>
-        <span
-          className="text-base font-semibold tracking-tight"
-          style={{ color: "#10130c" }}
-        >
+        <span className="text-base font-semibold tracking-tight">
           Outreach Agent
         </span>
       </div>
@@ -80,12 +58,9 @@ export function Sidebar() {
       </div>
 
       {/* Footer */}
-      <div className="px-4 py-3" style={{ borderTop: "1px solid #e8e8e1" }}>
-        <div className="flex items-center gap-2 text-xs" style={{ color: "#5a6052" }}>
-          <div
-            className="h-2 w-2 rounded-full"
-            style={{ background: "#1f6b45" }}
-          />
+      <div className="sidebar-footer px-4 py-3">
+        <div className="sidebar-status flex items-center gap-2 text-xs">
+          <div className="sidebar-status-dot h-2 w-2 rounded-full" />
           Agent active
         </div>
       </div>

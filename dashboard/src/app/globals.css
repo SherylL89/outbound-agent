@@ -52,7 +52,7 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Levedge 2.1 Design — Light theme */
+/* Levedge 2.1 Design — Light-only theme */
 :root {
   --background: #ffffff;
   --foreground: #10130c;
@@ -88,55 +88,14 @@
 
   --radius: 0.75rem;
 
-  /* Sidebar: light cream */
-  --sidebar: #f5f5f1;
-  --sidebar-foreground: #10130c;
-  --sidebar-primary: #d6f24b;
-  --sidebar-primary-foreground: #10130c;
-  --sidebar-accent: #ffffff;
-  --sidebar-accent-foreground: #10130c;
-  --sidebar-border: #e8e8e1;
-  --sidebar-ring: #d6f24b;
-}
-
-.dark {
-  --background: #10130c;
-  --foreground: #eef0e8;
-  --card: #181c13;
-  --card-foreground: #eef0e8;
-  --popover: #181c13;
-  --popover-foreground: #eef0e8;
-  --primary: #d6f24b;
-  --primary-foreground: #10130c;
-  --secondary: #1e2318;
-  --secondary-foreground: #eef0e8;
-  --muted: #1e2318;
-  --muted-foreground: #a9af9e;
-  --accent: #1e2318;
-  --accent-foreground: #eef0e8;
-  --destructive: #ef4444;
-  --border: rgba(238, 240, 232, 0.14);
-  --input: rgba(238, 240, 232, 0.15);
-  --ring: #d6f24b;
-
-  --lime: #d6f24b;
-  --lime-hi: #e2f876;
-  --on-lime: #10130c;
-  --forest: #2d9a63;
-
-  --chart-1: #d6f24b;
-  --chart-2: #2d9a63;
-  --chart-3: #eef0e8;
-  --chart-4: #a9af9e;
-  --chart-5: #5a6052;
-
-  --sidebar: #0a0c07;
+  /* Sidebar: dark Levedge */
+  --sidebar: #10130c;
   --sidebar-foreground: #eef0e8;
   --sidebar-primary: #d6f24b;
   --sidebar-primary-foreground: #10130c;
   --sidebar-accent: #181c13;
   --sidebar-accent-foreground: #eef0e8;
-  --sidebar-border: rgba(238, 240, 232, 0.1);
+  --sidebar-border: rgba(238, 240, 232, 0.14);
   --sidebar-ring: #d6f24b;
 }
 
@@ -150,4 +109,42 @@
   html {
     @apply font-sans;
   }
+}
+
+/* ── Sidebar component styles ── */
+.sidebar {
+  background: var(--sidebar);
+  color: var(--sidebar-foreground);
+  border-right: 1px solid var(--sidebar-border);
+}
+.sidebar-brand {
+  border-bottom: 1px solid var(--sidebar-border);
+}
+.sidebar-icon {
+  background: var(--lime);
+  color: var(--on-lime);
+}
+.sidebar-label {
+  color: rgba(238, 240, 232, 0.4);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+.sidebar-link {
+  color: rgba(238, 240, 232, 0.7);
+}
+.sidebar-link:hover {
+  background: var(--sidebar-accent);
+}
+.sidebar-link-active {
+  background: var(--lime) !important;
+  color: var(--on-lime) !important;
+}
+.sidebar-footer {
+  border-top: 1px solid var(--sidebar-border);
+}
+.sidebar-status {
+  color: rgba(238, 240, 232, 0.5);
+}
+.sidebar-status-dot {
+  background: var(--forest);
 }
