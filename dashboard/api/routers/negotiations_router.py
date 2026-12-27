@@ -60,12 +60,23 @@ def get_for_creator(creator_id: str):
 @router.post("")
 def open_negotiation(req: OpenRequest):
     try:
-        return get_negotiator().open(
+        neg = get_negotiator()
+        existing = neg.active_for_creator(req.creator)
+        if existing:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Active negotiation already exists for this creator: {existing['id']}",
+            )
+        return neg.open(
             req.creator, req.budget_limit, req.budget_currency,
             req.auto_approve_pct, req.escalation_pct,
         )
+    except HTTPException:
+        raise
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Could not open negotiation: {str(e)}")
 
 
 @router.post("/{negotiation_id}/quote")

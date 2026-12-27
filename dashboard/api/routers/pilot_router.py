@@ -213,12 +213,14 @@ def import_creators(req: ImportRequest):
     created = []
     for c in req.contacts:
         cid = "CR-" + uuid.uuid4().hex[:12]
-        p.db.execute(
+        cursor = p.db.execute(
             "INSERT OR IGNORE INTO creators(id, name, email, batch, stage, next_action) "
             "VALUES(?, ?, ?, ?, ?, ?)",
             (cid, c.name, c.email, c.batch, "outreach", "Send initial outreach email"),
         )
-        created.append({"id": cid, "name": c.name, "email": c.email})
+        if cursor.rowcount > 0:
+            created.append({"id": cid, "name": c.name, "email": c.email})
+    p.db.commit()
     return {"count": len(created), "contacts": created}
 
 
@@ -235,6 +237,8 @@ def get_creator(creator_id: str):
     try:
         p = get_pilot()
         creator = p.creator(creator_id)
+        enriched_list = _enrich_creators([creator], p.db)
+        enriched = enriched_list[0] if enriched_list else creator
         actions = [
             dict(r)
             for r in p.db.execute(
@@ -255,7 +259,7 @@ def get_creator(creator_id: str):
                 "SELECT * FROM milestones WHERE creator=?", (creator_id,)
             )
         ]
-        return {**creator, "actions": actions, "events": events, "milestones": milestones}
+        return {**enriched, "actions": actions, "events": events, "milestones": milestones}
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
 

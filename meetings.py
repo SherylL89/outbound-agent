@@ -65,15 +65,16 @@ class MeetingTracker:
 
     def confirm(self, meeting_id: str, slot: str) -> dict:
         """Confirm a meeting at a specific slot."""
+        # Validate slot before entering transaction to avoid SQLite transaction errors
+        valid_slots = [r['slot'] for r in self.p.db.execute(
+            'SELECT slot FROM meeting_slots WHERE meeting=?', (meeting_id,)
+        )]
+        if slot not in valid_slots:
+            raise ValueError(f'Slot not in proposed options: {slot}')
         with self.p.tx():
             mtg = self._get(meeting_id)
             if mtg['status'] != 'proposed':
                 raise ValueError(f'Cannot confirm meeting in state: {mtg["status"]}')
-            valid_slots = [r['slot'] for r in self.p.db.execute(
-                'SELECT slot FROM meeting_slots WHERE meeting=?', (meeting_id,)
-            )]
-            if slot not in valid_slots:
-                raise ValueError(f'Slot not in proposed options: {slot}')
             self.p.db.execute(
                 'UPDATE meetings SET status=?,confirmed_slot=? WHERE id=?',
                 ('confirmed', slot, meeting_id)

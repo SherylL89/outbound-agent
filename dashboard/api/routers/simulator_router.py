@@ -3,7 +3,7 @@ import hashlib
 import json
 import uuid
 from datetime import datetime, timezone, timedelta
-from fastapi import APIRouter
+from fastapi import APIRouter, Body
 from pydantic import BaseModel
 
 from api import deps
@@ -153,7 +153,7 @@ class PopulateRequest(BaseModel):
 
 
 @router.post("/populate")
-def populate_team_simulation(req: PopulateRequest):
+def populate_team_simulation(req: PopulateRequest = Body(default=PopulateRequest())):
     """Populate database with realistic team CRM data across all 8 workflow stages."""
     import random
 
@@ -354,6 +354,26 @@ def populate_team_simulation(req: PopulateRequest):
                     "VALUES(?, ?, ?, ?, ?, ?, ?, ?)",
                     ("RC-" + uuid.uuid4().hex[:12], cid, "initial", 1,
                      json.dumps(payload_dict), fp(payload_dict), "sent", action_at),
+                )
+
+            # --- Pending actions (~25%) for inbox content ---
+            if stage not in ("closed_won", "closed_lost") and rng.random() < 0.25:
+                pending_kind = "initial" if sent_count == 0 else "reply"
+                pending_payload = {
+                    "to": email,
+                    "from": "outreach@example.com",
+                    "subject": "Campaign Partnership Opportunity",
+                    "body": (
+                        f"Hi {name.split()[0]},\n\nFollowing up on our campaign collaboration. "
+                        f"We'd love to work with you!\n\nBest regards"
+                    ),
+                }
+                db.execute(
+                    "INSERT OR IGNORE INTO actions"
+                    "(id, creator, kind, version, payload, hash, status, created_at) "
+                    "VALUES(?, ?, ?, ?, ?, ?, ?, ?)",
+                    ("RC-" + uuid.uuid4().hex[:12], cid, pending_kind, 1,
+                     json.dumps(pending_payload), fp(pending_payload), "pending", now),
                 )
 
             # --- Events (inbound replies) ---

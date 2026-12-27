@@ -525,6 +525,20 @@ class Pilot:
             day += timedelta(days=1)
         return found
 
+    def approve_action(self, ident: str, actor: str) -> dict:
+        """Dashboard shortcut: directly approve a pending action."""
+        with self.tx():
+            a = self.action(ident)
+            if a['status'] != 'pending':
+                raise ValueError(f'Action is not pending (current status: {a["status"]})')
+            now = stamp().isoformat()
+            self.db.execute(
+                "UPDATE actions SET status='approved', approved_by=?, approved_at=? WHERE id=?",
+                (actor, now, ident)
+            )
+            self.audit('dashboard_approved', {'action': ident, 'actor': actor})
+        return self.action(ident)
+
     def complete_run(self, slots, detail):
         with self.tx():
             for slot in slots:

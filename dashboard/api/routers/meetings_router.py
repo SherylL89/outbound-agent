@@ -48,6 +48,8 @@ def confirm(meeting_id: str, req: ConfirmRequest):
         return get_meetings().confirm(meeting_id, req.slot)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 @router.post("/{meeting_id}/complete")
