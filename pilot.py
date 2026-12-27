@@ -7,7 +7,7 @@ import csv
 import hashlib
 import json
 import re
-import sqlite3
+from db_adapter import connect as db_connect
 import uuid
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
@@ -39,8 +39,7 @@ class Pilot:
 
     def __init__(self, path, config):
         self.config = config
-        self.db = sqlite3.connect(path, timeout=20)
-        self.db.row_factory = sqlite3.Row
+        self.db = db_connect(path)
         self.db.execute('PRAGMA foreign_keys=ON')
         self.db.executescript("\n          CREATE TABLE IF NOT EXISTS creators(\n            id TEXT PRIMARY KEY, name TEXT NOT NULL, email TEXT UNIQUE NOT NULL,\n            batch TEXT NOT NULL, stage TEXT NOT NULL DEFAULT 'outreach',\n            paused INTEGER NOT NULL DEFAULT 0, roster INTEGER NOT NULL DEFAULT 0,\n            last_inbound TEXT, sent_count INTEGER NOT NULL DEFAULT 0,\n            last_sent TEXT, next_due TEXT, gmail_thread TEXT,\n            next_action TEXT NOT NULL DEFAULT 'Send initial pilot email');\n          CREATE TABLE IF NOT EXISTS events(\n            id TEXT PRIMARY KEY, creator TEXT NOT NULL REFERENCES creators(id),\n            received_at TEXT NOT NULL, payload TEXT NOT NULL);\n          CREATE TABLE IF NOT EXISTS actions(\n            id TEXT PRIMARY KEY, creator TEXT NOT NULL REFERENCES creators(id),\n            kind TEXT NOT NULL, version INTEGER NOT NULL, payload TEXT NOT NULL,\n            hash TEXT NOT NULL, status TEXT NOT NULL, based_on TEXT,\n            approved_by TEXT, approved_at TEXT, external_id TEXT,\n            claim_token TEXT, slack_ts TEXT, created_at TEXT NOT NULL);\n          CREATE TABLE IF NOT EXISTS approvals(\n            id TEXT PRIMARY KEY, action TEXT NOT NULL REFERENCES actions(id),\n            actor TEXT NOT NULL, approved_at TEXT NOT NULL);\n          CREATE TABLE IF NOT EXISTS milestones(\n            creator TEXT NOT NULL REFERENCES creators(id), scope TEXT NOT NULL,\n            name TEXT NOT NULL, status TEXT NOT NULL, evidence TEXT NOT NULL,\n            PRIMARY KEY(creator,scope,name));\n          CREATE TABLE IF NOT EXISTS runs(\n            slot TEXT PRIMARY KEY, status TEXT NOT NULL, detail TEXT);\n          CREATE TABLE IF NOT EXISTS audit(\n            id INTEGER PRIMARY KEY, at TEXT NOT NULL, operation TEXT NOT NULL, detail TEXT NOT NULL);\n        ")
         for table, columns in {'creators': {'owner': 'TEXT'}, 'actions': {'reviewed_by': 'TEXT', 'reviewed_at': 'TEXT', 'final_prompt_ts': 'TEXT', 'confirmed_version': 'INTEGER'}}.items():

@@ -17,11 +17,17 @@ from registry import TemplateRegistry
 _state: dict = {}
 
 
-def init(db_path: str, config_path: str):
-    """Initialize all module singletons."""
+def init(db_path: str = None, config_path: str = None):
+    """Initialize all module singletons.
+
+    If DATABASE_URL env var is set, uses Postgres (Supabase).
+    Otherwise falls back to db_path (SQLite file).
+    """
+    import os
     config = json.loads(Path(config_path).read_text(encoding="utf-8"))
-    p = Pilot(db_path, config)
-    # Enable WAL mode for concurrent reads
+    db_target = os.environ.get("DATABASE_URL", db_path)
+    p = Pilot(db_target, config)
+    # WAL mode for SQLite concurrent reads; no-op on Postgres via adapter
     p.db.execute("PRAGMA journal_mode=WAL")
     _state["pilot"] = p
     _state["tracker"] = Tracker(p)

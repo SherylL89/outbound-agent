@@ -24,7 +24,8 @@ _agent_root = Path(__file__).resolve().parent.parent.parent
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    db_path = os.environ.get("DB_PATH", str(_agent_root / "pilot.db"))
+    # DATABASE_URL takes priority (Supabase Postgres); falls back to DB_PATH (SQLite)
+    db_path = os.environ.get("DATABASE_URL") or os.environ.get("DB_PATH", str(_agent_root / "pilot.db"))
     config_path = os.environ.get("CONFIG_PATH", str(_agent_root / "tests" / "config.json"))
     deps.init(db_path, config_path)
     yield
@@ -34,7 +35,10 @@ app = FastAPI(title="Creator Outreach Dashboard API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=[
+        "http://localhost:3000",
+        os.environ.get("FRONTEND_URL", ""),
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

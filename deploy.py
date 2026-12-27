@@ -71,9 +71,7 @@ def init_db(db_path: str, config_path: str) -> dict:
     ContractManager(p)
 
     # Count tables
-    tables = [r[0] for r in p.db.execute(
-        "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
-    ).fetchall()]
+    tables = p.db.list_tables()
 
     return {'db_path': db_path, 'tables': tables, 'count': len(tables)}
 

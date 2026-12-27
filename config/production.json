@@ -1,0 +1,18 @@
+{
+  "mode": "pilot",
+  "timezone": "America/New_York",
+  "mailbox": "outreach@example.org",
+  "approvers": ["reviewer-a"],
+  "approval_flow": "owner_then_final",
+  "owners": ["reviewer-a"],
+  "holidays": [],
+  "check_hours": [9, 12, 15, 19],
+  "send_hours": "9:00-20:00",
+  "followup_business_days": 3,
+  "allowed_recipients": [],
+  "connections": {
+    "gmail": true,
+    "slack": true
+  },
+  "slack_channel": "C-OUTREACH"
+}
