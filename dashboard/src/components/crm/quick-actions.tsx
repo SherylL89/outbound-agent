@@ -2,16 +2,15 @@
 
 import { useState } from "react";
 import { apiFetch } from "@/lib/api";
+import type { WorkflowStage } from "@/lib/constants";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import {
-  Mail,
   HandshakeIcon,
   Calendar,
   FileText,
@@ -38,6 +37,10 @@ function ActionButton({
   );
 }
 
+function ErrorMessage({ message }: { message: string }) {
+  return <p className="text-xs text-destructive mt-1">{message}</p>;
+}
+
 function NegotiationDialog({
   creatorId,
   open,
@@ -52,10 +55,12 @@ function NegotiationDialog({
   const [budget, setBudget] = useState("5000");
   const [currency, setCurrency] = useState("USD");
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
+    setError(null);
     try {
       await apiFetch("/api/negotiations", {
         method: "POST",
@@ -70,7 +75,7 @@ function NegotiationDialog({
       onClose();
       onDone();
     } catch (err) {
-      console.error("Failed to start negotiation:", err);
+      setError(err instanceof Error ? err.message : "Failed to start negotiation");
     } finally {
       setSaving(false);
     }
@@ -99,6 +104,7 @@ function NegotiationDialog({
               onChange={(e) => setCurrency(e.target.value)}
             />
           </div>
+          {error && <ErrorMessage message={error} />}
           <div className="flex justify-end gap-2">
             <button
               type="button"
@@ -110,7 +116,8 @@ function NegotiationDialog({
             <button
               type="submit"
               disabled={saving}
-              className="primary-action"
+              className="rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-50"
+              style={{ background: "var(--lime)", color: "var(--on-lime)" }}
             >
               {saving ? "Starting\u2026" : "Start Negotiation"}
             </button>
@@ -134,10 +141,12 @@ function MeetingDialog({
 }) {
   const [slot, setSlot] = useState("");
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
+    setError(null);
     try {
       await apiFetch("/api/meetings", {
         method: "POST",
@@ -149,7 +158,7 @@ function MeetingDialog({
       onClose();
       onDone();
     } catch (err) {
-      console.error("Failed to schedule meeting:", err);
+      setError(err instanceof Error ? err.message : "Failed to schedule meeting");
     } finally {
       setSaving(false);
     }
@@ -171,6 +180,7 @@ function MeetingDialog({
               required
             />
           </div>
+          {error && <ErrorMessage message={error} />}
           <div className="flex justify-end gap-2">
             <button
               type="button"
@@ -182,7 +192,8 @@ function MeetingDialog({
             <button
               type="submit"
               disabled={saving}
-              className="primary-action"
+              className="rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-50"
+              style={{ background: "var(--lime)", color: "var(--on-lime)" }}
             >
               {saving ? "Scheduling\u2026" : "Schedule Meeting"}
             </button>
@@ -209,10 +220,12 @@ function ContractDialog({
   const [currency, setCurrency] = useState("USD");
   const [terms, setTerms] = useState("");
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
+    setError(null);
     try {
       await apiFetch("/api/contracts", {
         method: "POST",
@@ -227,7 +240,7 @@ function ContractDialog({
       onClose();
       onDone();
     } catch (err) {
-      console.error("Failed to draft contract:", err);
+      setError(err instanceof Error ? err.message : "Failed to draft contract");
     } finally {
       setSaving(false);
     }
@@ -278,6 +291,7 @@ function ContractDialog({
               className="w-full rounded-lg border bg-background px-3 py-2 text-sm min-h-[80px]"
             />
           </div>
+          {error && <ErrorMessage message={error} />}
           <div className="flex justify-end gap-2">
             <button
               type="button"
@@ -289,7 +303,8 @@ function ContractDialog({
             <button
               type="submit"
               disabled={saving}
-              className="primary-action"
+              className="rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-50"
+              style={{ background: "var(--lime)", color: "var(--on-lime)" }}
             >
               {saving ? "Drafting\u2026" : "Draft Contract"}
             </button>
@@ -300,11 +315,23 @@ function ContractDialog({
   );
 }
 
+const NEGOTIATION_BLOCKED_STAGES: Array<WorkflowStage | string> = [
+  "negotiating",
+  "meeting",
+  "contracting",
+  "closed_won",
+  "closed_lost",
+];
+
 export function QuickActions({
   creatorId,
+  currentStage,
+  hasActiveNegotiation,
   onRefresh,
 }: {
   creatorId: string;
+  currentStage?: WorkflowStage | string | null;
+  hasActiveNegotiation?: boolean;
   onRefresh: () => void;
 }) {
   const [negOpen, setNegOpen] = useState(false);
@@ -312,10 +339,18 @@ export function QuickActions({
   const [contractOpen, setContractOpen] = useState(false);
   const [note, setNote] = useState("");
   const [savingNote, setSavingNote] = useState(false);
+  const [noteError, setNoteError] = useState<string | null>(null);
+
+  const canStartNegotiation =
+    !hasActiveNegotiation &&
+    !NEGOTIATION_BLOCKED_STAGES.includes(currentStage ?? "");
+
+  const canScheduleMeeting = currentStage !== "meeting";
 
   async function handleAddNote() {
     if (!note.trim()) return;
     setSavingNote(true);
+    setNoteError(null);
     try {
       await apiFetch(`/api/pilot/creators/${creatorId}/notes`, {
         method: "POST",
@@ -324,7 +359,7 @@ export function QuickActions({
       setNote("");
       onRefresh();
     } catch (err) {
-      console.error("Failed to add note:", err);
+      setNoteError(err instanceof Error ? err.message : "Failed to add note");
     } finally {
       setSavingNote(false);
     }
@@ -336,16 +371,20 @@ export function QuickActions({
         Quick Actions
       </h4>
       <div className="space-y-1.5">
-        <ActionButton
-          icon={HandshakeIcon}
-          label="Start Negotiation"
-          onClick={() => setNegOpen(true)}
-        />
-        <ActionButton
-          icon={Calendar}
-          label="Schedule Meeting"
-          onClick={() => setMeetOpen(true)}
-        />
+        {canStartNegotiation && (
+          <ActionButton
+            icon={HandshakeIcon}
+            label="Start Negotiation"
+            onClick={() => setNegOpen(true)}
+          />
+        )}
+        {canScheduleMeeting && (
+          <ActionButton
+            icon={Calendar}
+            label="Schedule Meeting"
+            onClick={() => setMeetOpen(true)}
+          />
+        )}
         <ActionButton
           icon={FileText}
           label="Draft Contract"
@@ -370,6 +409,7 @@ export function QuickActions({
           <StickyNote className="h-4 w-4" />
         </button>
       </div>
+      {noteError && <ErrorMessage message={noteError} />}
 
       {/* Dialogs */}
       <NegotiationDialog

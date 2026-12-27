@@ -7,6 +7,7 @@ import { useNegotiationForCreator } from "@/lib/hooks/use-negotiations";
 import { useMeetingsForCreator } from "@/lib/hooks/use-meetings";
 import { useContractsForCreator } from "@/lib/hooks/use-contracts";
 import { useCreatorTimeline } from "@/lib/hooks/use-creator-timeline";
+import { computeStage } from "@/lib/hooks/use-pipeline";
 import { WORKFLOW_STAGE_COLORS, WORKFLOW_STAGE_LABELS } from "@/lib/constants";
 import type { Creator, Action, Milestone } from "@/lib/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -53,6 +54,13 @@ export default function ContactDetailPage() {
   });
 
   const isLoading = creatorLoading || negLoading || meetLoading || contLoading;
+
+  // Compute the workflow stage using all available data
+  const workflowStage = creator
+    ? computeStage(creator, negotiation ?? null, meetings ?? [], contracts ?? [])
+    : null;
+
+  const hasActiveNegotiation = !!negotiation && negotiation.status !== "closed";
 
   const refreshAll = useCallback(() => {
     mutateCreator();
@@ -152,8 +160,9 @@ export default function ContactDetailPage() {
               </div>
               <div className="flex justify-between gap-4 text-right [overflow-wrap:anywhere] [&>span:first-child]:shrink-0">
                 <span className="text-muted-foreground">Stage</span>
-                <Badge className={WORKFLOW_STAGE_COLORS[creator.stage] ?? ""}>
-                  {WORKFLOW_STAGE_LABELS[creator.stage] ?? creator.stage.replace(/_/g, " ")}
+                <Badge className={WORKFLOW_STAGE_COLORS[workflowStage ?? creator.stage] ?? ""}>
+                  {WORKFLOW_STAGE_LABELS[workflowStage ?? creator.stage] ??
+                    (workflowStage ?? creator.stage).replace(/_/g, " ")}
                 </Badge>
               </div>
               <div className="flex justify-between gap-4 text-right [overflow-wrap:anywhere] [&>span:first-child]:shrink-0">
@@ -173,14 +182,19 @@ export default function ContactDetailPage() {
               <CardTitle className="text-lg">Workflow Stage</CardTitle>
             </CardHeader>
             <CardContent>
-              <StageStepper currentStage={creator.stage} />
+              <StageStepper currentStage={workflowStage ?? creator.stage} />
             </CardContent>
           </Card>
 
           {/* Quick Actions */}
           <Card className="rounded-2xl">
             <CardContent>
-              <QuickActions creatorId={id} onRefresh={refreshAll} />
+              <QuickActions
+                creatorId={id}
+                currentStage={workflowStage}
+                hasActiveNegotiation={hasActiveNegotiation}
+                onRefresh={refreshAll}
+              />
             </CardContent>
           </Card>
         </div>

@@ -179,7 +179,7 @@ export default function InboxPage() {
               >
                 <span className="flex items-center justify-between gap-2">
                   <span className="text-sm font-medium truncate">
-                    {action.creator}
+                    {creatorMap.get(action.creator)?.name ?? action.creator}
                   </span>
                   <Badge
                     variant="secondary"
@@ -224,7 +224,7 @@ export default function InboxPage() {
                             href={`/contacts/${selected.creator}`}
                             className="text-forest hover:underline"
                           >
-                            {selected.creator}
+                            {creatorMap.get(selected.creator)?.name ?? selected.creator}
                           </Link>
                         </p>
                       </div>

@@ -1,6 +1,6 @@
 import useSWR from "swr";
 import { fetcher } from "@/lib/api";
-import type { Creator, Negotiation } from "@/lib/types";
+import type { Creator, Negotiation, Meeting, Contract } from "@/lib/types";
 import type { WorkflowStage } from "@/lib/constants";
 
 export interface PipelineCard {
@@ -20,23 +20,47 @@ export interface FunnelMetrics {
   responseRate: number; // percentage
   activeDeals: number;
   pendingApprovals: number;
+  overdueCount: number;
 }
 
-/** Compute workflow stage from creator data + negotiation status */
-function computeStage(
+export interface TeamLeaderRow {
+  owner: string;
+  total: number;
+  activeDeals: number;
+  closedWon: number;
+}
+
+/** Compute workflow stage from creator data + negotiation + meetings + contracts */
+export function computeStage(
   creator: Creator,
   negotiation: Negotiation | null,
+  meetings?: Meeting[],
+  contracts?: Contract[],
 ): WorkflowStage {
   // Closed states
-  if (creator.stage === "closed") {
-    return "closed_lost";
+  if (creator.stage === "closed") return "closed_lost";
+
+  // Signed/verified contract → closed_won
+  if (contracts?.some((c) => c.status === "signed" || c.status === "verified")) {
+    return "closed_won";
   }
 
   // Active negotiation → check if contracting or negotiating
-  if (negotiation) {
+  if (negotiation && negotiation.status !== "closed") {
     if (negotiation.status === "agreed") return "contracting";
-    if (!["closed"].includes(negotiation.status)) return "negotiating";
+    // Check for active meeting during negotiation
+    const activeMeeting = meetings?.find(
+      (m) => m.status === "proposed" || m.status === "confirmed",
+    );
+    if (activeMeeting) return "meeting";
+    return "negotiating";
   }
+
+  // Active meeting (no negotiation or negotiation closed)
+  const activeMeeting = meetings?.find(
+    (m) => m.status === "proposed" || m.status === "confirmed",
+  );
+  if (activeMeeting) return "meeting";
 
   // Map backend stage to workflow stage
   if (creator.stage === "review_needed") return "replied";
@@ -60,22 +84,38 @@ export function usePipeline() {
     fetcher,
     { refreshInterval: 10000 },
   );
+  const { data: pendingMeetings } = useSWR<Meeting[]>(
+    "/api/meetings/pending",
+    fetcher,
+    { refreshInterval: 10000 },
+  );
 
   const isLoading = creatorsLoading || negsLoading;
+
+  // Build lookup maps
+  const negMap = new Map<string, Negotiation>();
+  if (negotiations) {
+    for (const n of negotiations) {
+      negMap.set(n.creator, n);
+    }
+  }
+
+  const meetingsMap = new Map<string, Meeting[]>();
+  if (pendingMeetings) {
+    for (const m of pendingMeetings) {
+      const list = meetingsMap.get(m.creator) ?? [];
+      list.push(m);
+      meetingsMap.set(m.creator, list);
+    }
+  }
 
   // Build pipeline cards
   const cards: PipelineCard[] = [];
   if (creators) {
-    const negMap = new Map<string, Negotiation>();
-    if (negotiations) {
-      for (const n of negotiations) {
-        negMap.set(n.creator, n);
-      }
-    }
-
     for (const c of creators) {
       const neg = negMap.get(c.id) ?? null;
-      const stage = computeStage(c, neg);
+      const meetings = meetingsMap.get(c.id) ?? [];
+      const stage = computeStage(c, neg, meetings);
 
       cards.push({
         id: c.id,
@@ -91,6 +131,12 @@ export function usePipeline() {
     }
   }
 
+  // Compute overdue count (cards where nextDue is in the past)
+  const now = new Date();
+  const overdueCount = cards.filter(
+    (c) => c.nextDue && new Date(c.nextDue) < now,
+  ).length;
+
   // Compute funnel metrics
   const outreachSent = cards.filter((c) => c.stage !== "sourced").length;
   const replied = cards.filter((c) =>
@@ -105,10 +151,30 @@ export function usePipeline() {
     responseRate: outreachSent > 0 ? Math.round((replied / outreachSent) * 100) : 0,
     activeDeals,
     pendingApprovals: 0, // filled from summary on the page
+    overdueCount,
   };
+
+  // Team leaderboard
+  const teamMap = new Map<string, TeamLeaderRow>();
+  for (const card of cards) {
+    if (!card.owner) continue;
+    const row = teamMap.get(card.owner) ?? {
+      owner: card.owner,
+      total: 0,
+      activeDeals: 0,
+      closedWon: 0,
+    };
+    row.total++;
+    if (["negotiating", "meeting", "contracting"].includes(card.stage)) row.activeDeals++;
+    if (card.stage === "closed_won") row.closedWon++;
+    teamMap.set(card.owner, row);
+  }
+  const teamLeaderboard = [...teamMap.values()].sort(
+    (a, b) => b.closedWon - a.closedWon || b.activeDeals - a.activeDeals,
+  );
 
   // Extract unique owners for filter
   const owners = [...new Set(cards.map((c) => c.owner).filter(Boolean))] as string[];
 
-  return { cards, metrics, owners, isLoading };
+  return { cards, metrics, owners, isLoading, teamLeaderboard };
 }
