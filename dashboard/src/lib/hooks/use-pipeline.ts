@@ -37,13 +37,12 @@ export function computeStage(
   meetings?: Meeting[],
   contracts?: Contract[],
 ): WorkflowStage {
-  // Closed states
-  if (creator.stage === "closed") return "closed_lost";
-
   // Signed/verified contract → closed_won
   if (contracts?.some((c) => c.status === "signed" || c.status === "verified")) {
     return "closed_won";
   }
+
+  if (creator.stage === "closed") return "closed_lost";
 
   // Active negotiation → check if contracting or negotiating
   if (negotiation && negotiation.status !== "closed") {
@@ -115,7 +114,7 @@ export function usePipeline() {
     for (const c of creators) {
       const neg = negMap.get(c.id) ?? null;
       const meetings = meetingsMap.get(c.id) ?? [];
-      const stage = computeStage(c, neg, meetings);
+      const stage = c.workflow_stage ?? computeStage(c, neg, meetings);
 
       cards.push({
         id: c.id,

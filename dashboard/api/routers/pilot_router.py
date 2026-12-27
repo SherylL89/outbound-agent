@@ -225,8 +225,9 @@ def import_creators(req: ImportRequest):
 @router.patch("/creators/{creator_id}/owner")
 def assign_owner(creator_id: str, req: AssignOwnerRequest):
     p = get_pilot()
-    p.db.execute("UPDATE creators SET owner=? WHERE id=?", (req.owner, creator_id))
-    return {"id": creator_id, "owner": req.owner}
+    owner = req.owner or None
+    p.db.execute("UPDATE creators SET owner=? WHERE id=?", (owner, creator_id))
+    return {"id": creator_id, "owner": owner}
 
 
 @router.get("/creators/{creator_id}")

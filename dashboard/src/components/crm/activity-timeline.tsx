@@ -191,11 +191,9 @@ function MeetingActions({
           }
           disabled={loading}
         />
-        <InlineButton
-          label="Reschedule"
-          onClick={() => action("reschedule", { new_slots: [] })}
-          disabled={loading}
-        />
+        <span className="self-center text-xs text-muted-foreground">
+          To reschedule, contact the attendee directly.
+        </span>
       </div>
     );
   }

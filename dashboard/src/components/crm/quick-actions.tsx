@@ -68,8 +68,6 @@ function NegotiationDialog({
           creator: creatorId,
           budget_limit: parseFloat(budget),
           budget_currency: currency,
-          auto_approve_pct: 90,
-          escalation_pct: 120,
         }),
       });
       onClose();
@@ -152,7 +150,7 @@ function MeetingDialog({
         method: "POST",
         body: JSON.stringify({
           creator: creatorId,
-          slots: [slot],
+          slots: [new Date(slot).toISOString()],
         }),
       });
       onClose();
@@ -234,7 +232,7 @@ function ContractDialog({
           kind,
           amount: amount ? parseFloat(amount) : null,
           currency,
-          terms: terms || null,
+          terms: terms.trim() ? { notes: terms.trim() } : null,
         }),
       });
       onClose();

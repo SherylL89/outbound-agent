@@ -1,3 +1,5 @@
+import type { WorkflowStage } from "./constants";
+
 // Backend model types
 
 export interface Creator {
@@ -6,6 +8,7 @@ export interface Creator {
   email: string;
   batch: string;
   stage: string;
+  workflow_stage?: WorkflowStage | null;
   paused: number;
   roster: number;
   last_inbound: string | null;

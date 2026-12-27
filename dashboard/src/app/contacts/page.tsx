@@ -37,6 +37,15 @@ function formatDate(value: string | null): string {
   return new Date(value).toLocaleDateString();
 }
 
+function StageBadge({ creator }: { creator: Creator }) {
+  const stage = creator.workflow_stage ?? creator.stage;
+  return (
+    <Badge variant="secondary" className={WORKFLOW_STAGE_COLORS[stage] ?? ""}>
+      {WORKFLOW_STAGE_LABELS[stage] ?? stage.replace(/_/g, " ")}
+    </Badge>
+  );
+}
+
 function OwnerCell({
   creator,
   owners,
@@ -53,7 +62,7 @@ function OwnerCell({
     try {
       await apiFetch(`/api/pilot/creators/${creator.id}/owner`, {
         method: "PATCH",
-        body: JSON.stringify({ owner }),
+        body: JSON.stringify({ owner: owner === "unassigned" ? "" : owner }),
       });
       onAssigned();
     } catch (err) {
@@ -198,13 +207,7 @@ export default function ContactsPage() {
                     {creator.email}
                   </TableCell>
                   <TableCell>
-                    <Badge
-                      variant="secondary"
-                      className={WORKFLOW_STAGE_COLORS[creator.stage] ?? ""}
-                    >
-                      {WORKFLOW_STAGE_LABELS[creator.stage] ??
-                        creator.stage.replace(/_/g, " ")}
-                    </Badge>
+                    <StageBadge creator={creator} />
                   </TableCell>
                   <TableCell>
                     <OwnerCell

@@ -67,7 +67,28 @@ export default function SimulatorPage() {
   const [result, setResult] = useState<SimResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const [populating, setPopulating] = useState(false);
+  const [created, setCreated] = useState<number | null>(null);
+
+  async function handlePopulate() {
+    setPopulating(true);
+    setCreated(null);
+    setError(null);
+    try {
+      const data = await apiFetch<{ created: number }>("/api/simulator/populate", {
+        method: "POST",
+        body: JSON.stringify({}),
+      });
+      setCreated(data.created);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed to populate team data");
+    } finally {
+      setPopulating(false);
+    }
+  }
+
   async function handleGenerate() {
+    setCreated(null);
     setRunning(true);
     setError(null);
     try {
@@ -186,13 +207,30 @@ export default function SimulatorPage() {
 
           <button
             onClick={handleGenerate}
-            disabled={running}
+            disabled={running || populating}
             className="w-full rounded-full py-3 text-sm font-semibold transition-colors disabled:opacity-50"
             style={{ background: "var(--lime)", color: "var(--on-lime)" }}
           >
             {running ? "Generating..." : "Generate Data"}
           </button>
 
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              onClick={handlePopulate}
+              disabled={running || populating}
+              className="rounded-full border px-5 py-3 text-sm font-semibold disabled:opacity-50"
+            >
+              {populating ? "Populating..." : "Populate Team Data"}
+            </button>
+            <p className="text-sm text-muted-foreground">
+              Replaces existing TEAM-SIM contacts and their activity.
+            </p>
+          </div>
+          {created !== null && (
+            <p role="status" className="text-sm text-forest">
+              Created {created} team contacts.
+            </p>
+          )}
           {error && <p className="text-sm text-red-500">{error}</p>}
         </CardContent>
       </Card>
