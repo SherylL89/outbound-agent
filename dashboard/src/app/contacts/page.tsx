@@ -69,8 +69,8 @@ function OwnerCell({
       onValueChange={(v) => v && assign(v)}
       disabled={saving}
     >
-      <SelectTrigger className="h-7 w-[130px] text-xs">
-        <SelectValue placeholder="Assign..." />
+      <SelectTrigger className="w-[130px] data-[size=default]:h-9 text-xs">
+        <SelectValue>{creator.owner ?? "Unassigned"}</SelectValue>
       </SelectTrigger>
       <SelectContent>
         <SelectItem value="unassigned">Unassigned</SelectItem>
@@ -110,11 +110,11 @@ export default function ContactsPage() {
   });
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Contacts</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <h1 className="page-title">Contacts</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
             Manage your contacts and track their outreach progress.
           </p>
         </div>
@@ -124,7 +124,7 @@ export default function ContactsPage() {
         </div>
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center gap-3">
         <Input
           placeholder="Search by name or email..."
           value={search}
@@ -133,7 +133,9 @@ export default function ContactsPage() {
         />
         <Select value={stage} onValueChange={(v) => setStage(v ?? "all")}>
           <SelectTrigger className="w-[220px]">
-            <SelectValue placeholder="Filter by stage" />
+            <SelectValue>
+              {stage === "all" ? "All stages" : WORKFLOW_STAGE_LABELS[stage] ?? stage.replace(/_/g, " ")}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All stages</SelectItem>
@@ -154,7 +156,7 @@ export default function ContactsPage() {
       {isLoading ? (
         <div className="space-y-3">
           {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="flex items-center gap-4">
+            <div key={i} className="flex flex-wrap items-center gap-3">
               <Skeleton className="h-4 w-[140px]" />
               <Skeleton className="h-4 w-[200px]" />
               <Skeleton className="h-5 w-[90px] rounded-full" />
@@ -168,7 +170,7 @@ export default function ContactsPage() {
           No contacts found. Import a CSV or add contacts to get started.
         </p>
       ) : (
-        <div className="rounded-2xl border overflow-hidden">
+        <div className="rounded-2xl border bg-card shadow-panel overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/50">

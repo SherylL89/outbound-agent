@@ -98,7 +98,7 @@ export function ImportCsvDialog({ onImported }: { onImported: () => void }) {
     <Dialog open={open} onOpenChange={(o) => (o ? setOpen(true) : handleClose())}>
       <DialogTrigger
         render={
-          <button className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors hover:bg-muted" />
+          <button className="inline-flex items-center gap-2 rounded-full border min-h-11 px-4 py-2 text-sm font-medium transition-colors hover:bg-muted" />
         }
       >
         <Upload className="h-4 w-4" />
@@ -168,8 +168,7 @@ export function ImportCsvDialog({ onImported }: { onImported: () => void }) {
               <button
                 onClick={handleImport}
                 disabled={importing}
-                className="rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-50"
-                style={{ background: "var(--lime)", color: "var(--on-lime)" }}
+                className="primary-action"
               >
                 {importing ? "Importing\u2026" : `Import ${parsed.length} Contacts`}
               </button>

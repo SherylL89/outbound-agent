@@ -42,7 +42,7 @@ function InlineButton({
     <button
       onClick={onClick}
       disabled={disabled}
-      className="rounded-md border px-2 py-0.5 text-[10px] font-medium transition-colors hover:bg-muted disabled:opacity-50"
+      className="rounded-md border px-2 py-0.5 text-xs font-medium transition-colors hover:bg-muted disabled:opacity-50"
     >
       {label}
     </button>
@@ -76,7 +76,7 @@ function EmailActions({
   }
 
   return (
-    <div className="flex gap-1 mt-1">
+    <div className="flex flex-wrap gap-2 mt-2">
       <InlineButton label="Approve" onClick={approve} disabled={loading} />
     </div>
   );
@@ -112,7 +112,7 @@ function NegotiationActions({
   }
 
   return (
-    <div className="flex gap-1 mt-1">
+    <div className="flex flex-wrap gap-2 mt-2">
       {(round.state === "quote_received" || round.state === "revised_received") && (
         <>
           <InlineButton
@@ -171,7 +171,7 @@ function MeetingActions({
 
   if (meeting.status === "proposed") {
     return (
-      <div className="flex gap-1 mt-1">
+      <div className="flex flex-wrap gap-2 mt-2">
         <InlineButton
           label="Confirm"
           onClick={() => action("confirm", { slot: meeting.proposed_at })}
@@ -183,7 +183,7 @@ function MeetingActions({
 
   if (meeting.status === "confirmed") {
     return (
-      <div className="flex gap-1 mt-1">
+      <div className="flex flex-wrap gap-2 mt-2">
         <InlineButton
           label="Complete"
           onClick={() =>
@@ -229,7 +229,7 @@ function ContractActions({
 
   if (contract.status === "draft") {
     return (
-      <div className="flex gap-1 mt-1">
+      <div className="flex flex-wrap gap-2 mt-2">
         <InlineButton label="Send" onClick={() => action("send", { method: "email" })} disabled={loading} />
       </div>
     );
@@ -237,7 +237,7 @@ function ContractActions({
 
   if (contract.status === "sent" || contract.status === "viewed") {
     return (
-      <div className="flex gap-1 mt-1">
+      <div className="flex flex-wrap gap-2 mt-2">
         <InlineButton label="Nudge" onClick={() => action("nudge")} disabled={loading} />
       </div>
     );
@@ -245,7 +245,7 @@ function ContractActions({
 
   if (contract.status === "signed") {
     return (
-      <div className="flex gap-1 mt-1">
+      <div className="flex flex-wrap gap-2 mt-2">
         <InlineButton
           label="Verify"
           onClick={() => action("verify", { actor: "dashboard", evidence: "Verified via dashboard" })}
@@ -288,19 +288,19 @@ export function ActivityTimeline({
         return (
           <div
             key={entry.id}
-            className="flex gap-3 border-l-2 border-muted pl-4 pb-4 last:border-transparent"
+            className="flex gap-3 border-l border-border pl-4 pb-6 last:pb-0 last:border-transparent"
           >
             <div
-              className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${iconColor}`}
+              className={`-ml-8 flex size-8 ring-4 ring-card shrink-0 items-center justify-center rounded-full ${iconColor}`}
             >
               <Icon className="h-3.5 w-3.5" />
             </div>
-            <div className="flex-1 min-w-0 space-y-0.5">
+            <div className="flex-1 min-w-0 space-y-1.5">
               <div className="flex items-center gap-2">
                 <span className="text-sm font-medium">{entry.title}</span>
                 <Badge
                   variant="outline"
-                  className={`text-[10px] ${STATUS_COLORS[entry.status] ?? ""}`}
+                  className={`text-xs ${STATUS_COLORS[entry.status] ?? ""}`}
                 >
                   {entry.status}
                 </Badge>

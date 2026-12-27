@@ -2,18 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { cn } from "@/lib/utils";
 import { CRM_NAV, DEV_TOOLS_NAV, type NavItem } from "@/lib/constants";
-import { Zap } from "lucide-react";
 
 function NavSection({ title, items }: { title: string; items: NavItem[] }) {
   const pathname = usePathname();
   return (
-    <div className="mb-4">
-      <h3 className="sidebar-label mb-1 px-3 font-mono uppercase">
+    <div className="md:mb-8">
+      <h3 className="sidebar-label hidden md:block mb-2 px-3 font-mono uppercase tracking-[.12em] text-[11px]">
         {title}
       </h3>
-      <nav className="space-y-0.5">
+      <nav aria-label={title} className="flex gap-1 md:flex-col">
         {items.map((item) => {
           const active =
             item.href === "/"
@@ -23,12 +21,10 @@ function NavSection({ title, items }: { title: string; items: NavItem[] }) {
             <Link
               key={item.href}
               href={item.href}
-              className={cn(
-                "sidebar-link flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                active ? "sidebar-link-active" : "",
-              )}
+              aria-current={active ? "page" : undefined}
+              className="sidebar-link flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium whitespace-nowrap transition-colors"
             >
-              <item.icon className="h-4 w-4 shrink-0" />
+              <item.icon className="size-[18px] shrink-0" strokeWidth={1.75} />
               {item.label}
             </Link>
           );
@@ -40,29 +36,17 @@ function NavSection({ title, items }: { title: string; items: NavItem[] }) {
 
 export function Sidebar() {
   return (
-    <aside className="sidebar flex h-screen w-60 shrink-0 flex-col">
-      {/* Brand */}
-      <div className="sidebar-brand flex h-14 items-center gap-2.5 px-4">
-        <div className="sidebar-icon flex h-7 w-7 items-center justify-center rounded-md">
-          <Zap className="h-4 w-4" />
-        </div>
-        <span className="text-base font-semibold tracking-tight">
-          Outreach OS
-        </span>
-      </div>
-
-      {/* Nav */}
-      <div className="flex-1 overflow-y-auto px-2.5 py-4">
+    <aside className="sidebar flex shrink-0 flex-col md:h-dvh md:w-56 xl:w-60">
+      <Link href="/" className="mx-4 border-b border-sidebar-border px-3 py-3 text-[23px] font-semibold tracking-[-0.055em] md:py-7">
+        Outreach <span className="text-lime">OS</span>
+      </Link>
+      <div className="flex gap-1 overflow-auto p-2 md:block md:flex-1 md:px-4 md:py-7">
         <NavSection title="Outreach" items={CRM_NAV} />
         <NavSection title="Dev Tools" items={DEV_TOOLS_NAV} />
       </div>
-
-      {/* Footer */}
-      <div className="sidebar-footer px-4 py-3">
-        <div className="sidebar-status flex items-center gap-2 text-xs">
-          <div className="sidebar-status-dot h-2 w-2 rounded-full" />
-          Agent active
-        </div>
+      <div className="sidebar-status mx-4 hidden items-center gap-3 border-t border-sidebar-border px-3 py-6 text-sm md:flex">
+        <span className="size-2 rounded-full bg-lime ring-4 ring-lime/10" />
+        Agent active
       </div>
     </aside>
   );

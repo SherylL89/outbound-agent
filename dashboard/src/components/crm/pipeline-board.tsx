@@ -21,9 +21,9 @@ export function PipelineBoard({
     return (
       <div className="flex gap-4 overflow-x-auto pb-4">
         {CRM_STAGES.map((stage) => (
-          <div key={stage} className="flex min-w-[220px] flex-1 flex-col gap-2">
-            <div className="flex items-center gap-2 pb-2">
-              <Skeleton className="h-3 w-3 rounded-full" />
+          <div key={stage} className="flex min-w-64 flex-1 flex-col gap-3 rounded-2xl bg-muted p-3">
+            <div className="flex items-center gap-2 px-1 py-1">
+              <Skeleton className="size-2 rounded-full" />
               <Skeleton className="h-4 w-24" />
               <Skeleton className="ml-auto h-5 w-6 rounded-full" />
             </div>
@@ -57,20 +57,20 @@ export function PipelineBoard({
           const stageCards = grouped.get(stage) ?? [];
           const dotColor = CRM_STAGE_DOT_COLORS[stage] ?? "bg-gray-400";
           return (
-            <div key={stage} className="flex min-w-[220px] flex-1 flex-col gap-2">
-              <div className="flex items-center gap-2 pb-2">
-                <span className={`inline-block h-3 w-3 rounded-full ${dotColor}`} />
+            <div key={stage} className="flex min-w-64 flex-1 flex-col gap-3 rounded-2xl bg-muted p-3">
+              <div className="flex items-center gap-2 px-1 py-1">
+                <span className={`inline-block size-2 rounded-full ${dotColor}`} />
                 <h3 className="text-sm font-semibold">
                   {CRM_STAGE_LABELS[stage] ?? stage}
                 </h3>
-                <Badge variant="secondary" className="ml-auto text-[10px]">
+                <Badge variant="secondary" className="ml-auto bg-card font-mono tabular-nums">
                   {stageCards.length}
                 </Badge>
               </div>
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-3">
                 {stageCards.length === 0 ? (
-                  <p className="py-4 text-center text-xs text-muted-foreground">
-                    None
+                  <p className="rounded-xl border border-dashed border-input py-8 text-center text-xs text-muted-foreground">
+                    No contacts
                   </p>
                 ) : (
                   stageCards.map((card) => (

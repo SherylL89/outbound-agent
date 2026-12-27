@@ -94,11 +94,10 @@ export default function ContactDetailPage() {
       {/* Breadcrumb */}
       <div className="flex items-center gap-2 text-sm">
         <Link href="/contacts" className="text-muted-foreground hover:underline">
-          Contacts
+          &larr; Contacts
         </Link>
-        <span className="text-muted-foreground">/</span>
-        <span className="font-medium">{creator.name}</span>
       </div>
+      <h1 className="page-title break-words">{creator.name}</h1>
 
       {/* Two-column layout */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
@@ -107,7 +106,7 @@ export default function ContactDetailPage() {
           {/* Timeline */}
           <Card className="rounded-2xl">
             <CardHeader>
-              <CardTitle className="text-base">Activity Timeline</CardTitle>
+              <CardTitle className="text-lg">Activity Timeline</CardTitle>
             </CardHeader>
             <CardContent>
               {isLoading ? (
@@ -132,36 +131,36 @@ export default function ContactDetailPage() {
           {/* Profile card */}
           <Card className="rounded-2xl">
             <CardHeader>
-              <CardTitle className="text-base">Profile</CardTitle>
+              <CardTitle className="text-lg">Profile</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3 text-sm">
-              <div className="flex justify-between">
+            <CardContent className="space-y-4 text-sm">
+              <div className="flex justify-between gap-4 text-right [overflow-wrap:anywhere] [&>span:first-child]:shrink-0">
                 <span className="text-muted-foreground">Name</span>
                 <span className="font-medium">{creator.name}</span>
               </div>
-              <div className="flex justify-between">
+              <div className="flex justify-between gap-4 text-right [overflow-wrap:anywhere] [&>span:first-child]:shrink-0">
                 <span className="text-muted-foreground">Email</span>
                 <span className="font-medium">{creator.email}</span>
               </div>
-              <div className="flex justify-between">
+              <div className="flex justify-between gap-4 text-right [overflow-wrap:anywhere] [&>span:first-child]:shrink-0">
                 <span className="text-muted-foreground">Batch</span>
                 <span className="font-medium">{creator.batch}</span>
               </div>
-              <div className="flex justify-between">
+              <div className="flex justify-between gap-4 text-right [overflow-wrap:anywhere] [&>span:first-child]:shrink-0">
                 <span className="text-muted-foreground">Owner</span>
                 <span className="font-medium">{creator.owner ?? "\u2014"}</span>
               </div>
-              <div className="flex justify-between">
+              <div className="flex justify-between gap-4 text-right [overflow-wrap:anywhere] [&>span:first-child]:shrink-0">
                 <span className="text-muted-foreground">Stage</span>
                 <Badge className={WORKFLOW_STAGE_COLORS[creator.stage] ?? ""}>
                   {WORKFLOW_STAGE_LABELS[creator.stage] ?? creator.stage.replace(/_/g, " ")}
                 </Badge>
               </div>
-              <div className="flex justify-between">
+              <div className="flex justify-between gap-4 text-right [overflow-wrap:anywhere] [&>span:first-child]:shrink-0">
                 <span className="text-muted-foreground">Emails Sent</span>
                 <span className="font-medium">{creator.sent_count}</span>
               </div>
-              <div className="flex justify-between">
+              <div className="flex justify-between gap-4 text-right [overflow-wrap:anywhere] [&>span:first-child]:shrink-0">
                 <span className="text-muted-foreground">Next Action</span>
                 <span className="font-medium">{creator.next_action}</span>
               </div>
@@ -171,7 +170,7 @@ export default function ContactDetailPage() {
           {/* Stage stepper */}
           <Card className="rounded-2xl">
             <CardHeader>
-              <CardTitle className="text-base">Workflow Stage</CardTitle>
+              <CardTitle className="text-lg">Workflow Stage</CardTitle>
             </CardHeader>
             <CardContent>
               <StageStepper currentStage={creator.stage} />
@@ -180,7 +179,7 @@ export default function ContactDetailPage() {
 
           {/* Quick Actions */}
           <Card className="rounded-2xl">
-            <CardContent className="pt-4">
+            <CardContent>
               <QuickActions creatorId={id} onRefresh={refreshAll} />
             </CardContent>
           </Card>

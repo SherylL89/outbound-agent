@@ -48,8 +48,7 @@ export function AddCreatorDialog({ onCreated }: { onCreated: () => void }) {
       <DialogTrigger
         render={
           <button
-            className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors"
-            style={{ background: "var(--lime)", color: "var(--on-lime)" }}
+            className="primary-action"
           />
         }
       >
@@ -102,8 +101,7 @@ export function AddCreatorDialog({ onCreated }: { onCreated: () => void }) {
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:opacity-50"
-              style={{ background: "var(--lime)", color: "var(--on-lime)" }}
+              className="primary-action"
             >
               {saving ? "Adding\u2026" : "Add Creator"}
             </button>

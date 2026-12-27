@@ -22,7 +22,7 @@ export function OwnerFilter({
   return (
     <Select value={value} onValueChange={(v) => onChange(v ?? "all")}>
       <SelectTrigger className="w-[180px]">
-        <SelectValue placeholder="All owners" />
+        <SelectValue>{value === "all" ? "All owners" : value}</SelectValue>
       </SelectTrigger>
       <SelectContent>
         <SelectItem value="all">All owners</SelectItem>

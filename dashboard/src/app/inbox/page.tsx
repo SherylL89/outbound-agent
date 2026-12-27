@@ -28,7 +28,7 @@ function CreatorContext({ creatorId }: { creatorId: string }) {
   if (!creator) return null;
 
   return (
-    <div className="rounded-xl border bg-muted/30 p-3 mb-4 space-y-1">
+    <div className="rounded-xl border bg-muted p-5 mb-5 space-y-2">
       <div className="flex items-center justify-between">
         <Link
           href={`/contacts/${creator.id}`}
@@ -38,13 +38,13 @@ function CreatorContext({ creatorId }: { creatorId: string }) {
         </Link>
         <Badge
           variant="secondary"
-          className={`text-[10px] ${WORKFLOW_STAGE_COLORS[creator.stage] ?? ""}`}
+          className={`text-xs ${WORKFLOW_STAGE_COLORS[creator.stage] ?? ""}`}
         >
           {WORKFLOW_STAGE_LABELS[creator.stage] ?? creator.stage.replace(/_/g, " ")}
         </Badge>
       </div>
       <p className="text-xs text-muted-foreground">{creator.email}</p>
-      <div className="flex items-center gap-4 text-xs text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
         <span>{creator.sent_count} emails sent</span>
         {creator.owner && <span>Owner: {creator.owner}</span>}
         <span>Next: {creator.next_action}</span>
@@ -120,31 +120,23 @@ export default function InboxPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Inbox</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <h1 className="page-title">Inbox</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
           Review and approve AI-generated outreach drafts.
         </p>
       </div>
 
       {/* Filter bar */}
-      <div className="flex items-center gap-4">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-4">
+        <div className="flex flex-wrap items-center gap-2">
           {FILTERS.map((f) => (
             <button
               key={f}
               onClick={() => setFilter(f)}
-              className="rounded-full px-4 py-1.5 text-sm font-medium transition-colors"
-              style={
-                filter === f
-                  ? { background: "var(--lime)", color: "var(--on-lime)" }
-                  : {
-                      background: "var(--muted)",
-                      color: "var(--muted-foreground)",
-                      border: "1px solid var(--border)",
-                    }
-              }
+              aria-pressed={filter === f}
+              className="rounded-full border px-4 py-2 text-sm font-medium transition-colors hover:bg-muted aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background"
             >
               {f.charAt(0).toUpperCase() + f.slice(1)}
             </button>
@@ -159,13 +151,13 @@ export default function InboxPage() {
 
       {/* Split view */}
       {isLoading ? (
-        <div className="grid grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="col-span-1 space-y-3">
             {Array.from({ length: 6 }).map((_, i) => (
               <Skeleton key={i} className="h-20 w-full rounded-lg" />
             ))}
           </div>
-          <div className="col-span-2">
+          <div className="min-w-0 lg:col-span-2 [overflow-wrap:anywhere]">
             <Skeleton className="h-96 w-full rounded-lg" />
           </div>
         </div>
@@ -175,25 +167,17 @@ export default function InboxPage() {
           {ownerFilter !== "all" ? ` for ${ownerFilter}` : ""}.
         </p>
       ) : (
-        <div className="grid grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left: action list */}
-          <div className="col-span-1 space-y-2 max-h-[calc(100vh-220px)] overflow-y-auto pr-1">
+          <div className="col-span-1 space-y-3 max-h-64 lg:max-h-[calc(100dvh-240px)] overflow-y-auto p-1">
             {actions.map((action) => (
-              <div
+              <button
                 key={action.id}
-                className="cursor-pointer rounded-xl border p-3 space-y-1 transition-all"
-                style={
-                  action.id === selectedId
-                    ? {
-                        borderColor: "var(--lime)",
-                        borderWidth: 2,
-                        background: "var(--muted)",
-                      }
-                    : undefined
-                }
+                aria-pressed={action.id === selectedId}
+                className="w-full space-y-2 rounded-xl border bg-card p-4 text-left transition-colors hover:border-forest/50 aria-pressed:border-forest aria-pressed:bg-forest/5 aria-pressed:ring-1 aria-pressed:ring-forest"
                 onClick={() => setSelectedId(action.id)}
               >
-                <div className="flex items-center justify-between">
+                <span className="flex items-center justify-between gap-2">
                   <span className="text-sm font-medium truncate">
                     {action.creator}
                   </span>
@@ -203,17 +187,17 @@ export default function InboxPage() {
                   >
                     {action.status}
                   </Badge>
-                </div>
-                <div className="flex items-center justify-between text-xs text-muted-foreground">
+                </span>
+                <span className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
                   <span>{action.kind.replace(/_/g, " ")}</span>
                   <span>{formatDate(action.created_at)}</span>
-                </div>
-              </div>
+                </span>
+              </button>
             ))}
           </div>
 
           {/* Right: action detail with creator context */}
-          <div className="col-span-2">
+          <div className="min-w-0 lg:col-span-2 [overflow-wrap:anywhere]">
             {selected ? (
               <div>
                 {/* Creator context */}
@@ -315,11 +299,7 @@ export default function InboxPage() {
                         <button
                           onClick={() => handleApprove(selected.id)}
                           disabled={approving}
-                          className="rounded-full px-5 py-2 text-sm font-medium transition-colors disabled:opacity-50"
-                          style={{
-                            background: "var(--lime)",
-                            color: "var(--on-lime)",
-                          }}
+                          className="primary-action"
                         >
                           {approving ? "Approving\u2026" : "Approve"}
                         </button>

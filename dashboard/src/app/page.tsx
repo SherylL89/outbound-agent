@@ -23,17 +23,16 @@ function StatCard({
   href?: string;
 }) {
   const content = (
-    <Card className="rounded-2xl transition-all hover:shadow-md">
-      <CardContent className="flex items-center gap-4 py-4">
+    <Card className="h-full rounded-2xl transition-shadow in-[a]:hover:shadow-md">
+      <CardContent className="flex flex-row-reverse items-start justify-between gap-2">
         <div
-          className="rounded-lg p-2.5"
-          style={{ background: "rgba(31,107,69,0.08)" }}
+          className="hidden rounded-full bg-muted p-2 sm:block"
         >
           <Icon className="h-5 w-5 text-forest" />
         </div>
         <div>
-          <p className="text-xs text-muted-foreground">{title}</p>
-          <p className="text-xl font-semibold tracking-tight">{value}</p>
+          <p className="text-sm text-muted-foreground">{title}</p>
+          <p className="mt-2 text-3xl font-semibold tracking-[-.045em] tabular-nums">{value}</p>
         </div>
       </CardContent>
     </Card>
@@ -55,11 +54,11 @@ export default function PipelinePage() {
       : cards.filter((c) => c.owner === ownerFilter);
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Pipeline</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <h1 className="page-title">Pipeline</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
             Track contacts through your outreach workflow.
           </p>
         </div>

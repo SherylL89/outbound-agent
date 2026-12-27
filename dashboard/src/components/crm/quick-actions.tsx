@@ -110,8 +110,7 @@ function NegotiationDialog({
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-50"
-              style={{ background: "var(--lime)", color: "var(--on-lime)" }}
+              className="primary-action"
             >
               {saving ? "Starting\u2026" : "Start Negotiation"}
             </button>
@@ -183,8 +182,7 @@ function MeetingDialog({
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-50"
-              style={{ background: "var(--lime)", color: "var(--on-lime)" }}
+              className="primary-action"
             >
               {saving ? "Scheduling\u2026" : "Schedule Meeting"}
             </button>
@@ -291,8 +289,7 @@ function ContractDialog({
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-50"
-              style={{ background: "var(--lime)", color: "var(--on-lime)" }}
+              className="primary-action"
             >
               {saving ? "Drafting\u2026" : "Draft Contract"}
             </button>

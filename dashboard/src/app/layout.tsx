@@ -6,12 +6,12 @@ import { Sidebar } from "@/components/layout/sidebar";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
 });
 
 export const metadata: Metadata = {
@@ -30,11 +30,11 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="flex h-full bg-background text-foreground">
+      <body className="flex h-full flex-col md:flex-row bg-background text-foreground">
         <ThemeProvider>
           <Sidebar />
-          <main className="flex-1 overflow-y-auto">
-            <div className="mx-auto max-w-6xl px-8 py-8">{children}</div>
+          <main className="min-w-0 flex-1 overflow-y-auto">
+            <div className="mx-auto max-w-[1280px] px-4 py-6 sm:p-8 xl:p-12">{children}</div>
           </main>
         </ThemeProvider>
       </body>
