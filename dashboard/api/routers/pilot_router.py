@@ -1,8 +1,16 @@
+import uuid
 from fastapi import APIRouter, HTTPException, Query
+from pydantic import BaseModel
 from typing import Optional
 from api.deps import get_pilot
 
 router = APIRouter()
+
+
+class CreateCreatorRequest(BaseModel):
+    name: str
+    email: str
+    batch: str = "manual"
 
 
 @router.get("/snapshot")
@@ -21,6 +29,18 @@ def list_creators(stage: Optional[str] = Query(None)):
     if stage:
         creators = [c for c in creators if c["stage"] == stage]
     return creators
+
+
+@router.post("/creators")
+def create_creator(req: CreateCreatorRequest):
+    p = get_pilot()
+    cid = "CR-" + uuid.uuid4().hex[:12]
+    p.db.execute(
+        "INSERT INTO creators(id, name, email, batch, stage, next_action) "
+        "VALUES(?, ?, ?, ?, ?, ?)",
+        (cid, req.name, req.email, req.batch, "outreach", "Send initial pilot email"),
+    )
+    return {"id": cid, "name": req.name, "email": req.email, "batch": req.batch, "stage": "outreach"}
 
 
 @router.get("/creators/{creator_id}")

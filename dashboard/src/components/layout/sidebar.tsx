@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { OPERATIONS_NAV, MONITORING_NAV, type NavItem } from "@/lib/constants";
+import { CRM_NAV, DEV_TOOLS_NAV, type NavItem } from "@/lib/constants";
 import { Zap } from "lucide-react";
 
 function NavSection({ title, items }: { title: string; items: NavItem[] }) {
@@ -53,8 +53,8 @@ export function Sidebar() {
 
       {/* Nav */}
       <div className="flex-1 overflow-y-auto px-2.5 py-4">
-        <NavSection title="Operations" items={OPERATIONS_NAV} />
-        <NavSection title="Monitoring" items={MONITORING_NAV} />
+        <NavSection title="CRM" items={CRM_NAV} />
+        <NavSection title="Dev Tools" items={DEV_TOOLS_NAV} />
       </div>
 
       {/* Footer */}
