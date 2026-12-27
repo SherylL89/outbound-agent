@@ -38,7 +38,10 @@ export default function DeployPage() {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold">Deploy Tools</h2>
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">Deploy</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Configuration status and deployment information.</p>
+      </div>
 
       {/* Config validator */}
       <Card>

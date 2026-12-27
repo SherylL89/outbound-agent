@@ -60,7 +60,10 @@ export default function ActionsPage() {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold">Actions / Inbox</h2>
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">Inbox</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Review and approve AI-generated outreach drafts.</p>
+      </div>
 
       {/* Filter bar */}
       <div className="flex items-center gap-2">
@@ -99,9 +102,9 @@ export default function ActionsPage() {
             {actions.map((action) => (
               <Card
                 key={action.id}
-                className={`cursor-pointer transition-colors hover:border-primary ${
+                className={`cursor-pointer transition-colors hover:ring-2 hover:ring-lime/50 ${
                   action.id === selectedId
-                    ? "border-primary bg-muted/50"
+                    ? "ring-2 ring-lime/50 bg-muted/30"
                     : ""
                 }`}
                 onClick={() => setSelectedId(action.id)}
@@ -149,7 +152,7 @@ export default function ActionsPage() {
                       <p className="font-medium">
                         <Link
                           href={`/creators/${selected.creator}`}
-                          className="hover:underline text-primary"
+                          className="text-forest hover:underline"
                         >
                           {selected.creator}
                         </Link>

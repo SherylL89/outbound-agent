@@ -150,7 +150,10 @@ export default function NegotiationsPage() {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold">Negotiations</h2>
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">Negotiations</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Track deal progress across all active creators.</p>
+      </div>
 
       {isLoading ? (
         <LoadingSkeleton />

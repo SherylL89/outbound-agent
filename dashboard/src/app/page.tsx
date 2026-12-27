@@ -18,12 +18,12 @@ import {
 import Link from "next/link";
 
 const STAGE_CHART_COLORS: Record<string, string> = {
-  outreach: "#3b82f6",
-  reply_received: "#22c55e",
+  outreach: "#d6f24b",
+  reply_received: "#1f6b45",
   review_needed: "#eab308",
-  closed: "#6b7280",
-  sequence_complete_no_reply: "#94a3b8",
-  paused_ooo: "#f97316",
+  closed: "#5a6052",
+  sequence_complete_no_reply: "#a9af9e",
+  paused_ooo: "#e8e8e1",
 };
 
 function StatCard({
@@ -31,26 +31,43 @@ function StatCard({
   value,
   icon: Icon,
   href,
+  accent,
 }: {
   title: string;
   value: number | string;
   icon: React.ElementType;
   href?: string;
+  accent?: boolean;
 }) {
   const content = (
-    <Card className={href ? "transition-colors hover:border-primary/50" : ""}>
+    <Card className={href ? "transition-all hover:ring-2 hover:ring-lime/50" : ""}>
       <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground">
+        <CardTitle className="text-[13px] font-medium text-muted-foreground">
           {title}
         </CardTitle>
-        <Icon className="h-4 w-4 text-muted-foreground" />
+        <div className={accent ? "rounded-md bg-lime/10 p-1.5" : "p-1.5"}>
+          <Icon className={`h-4 w-4 ${accent ? "text-forest" : "text-muted-foreground"}`} />
+        </div>
       </CardHeader>
       <CardContent>
-        <div className="text-2xl font-bold">{value}</div>
+        <div className="text-3xl font-semibold tracking-tight">{value}</div>
       </CardContent>
     </Card>
   );
   return href ? <Link href={href}>{content}</Link> : content;
+}
+
+function SkeletonCard() {
+  return (
+    <Card>
+      <CardContent className="pt-6">
+        <div className="space-y-3">
+          <div className="h-3 w-20 animate-pulse rounded bg-muted" />
+          <div className="h-8 w-16 animate-pulse rounded bg-muted" />
+        </div>
+      </CardContent>
+    </Card>
+  );
 }
 
 export default function OverviewPage() {
@@ -60,15 +77,16 @@ export default function OverviewPage() {
 
   if (isLoading || !data) {
     return (
-      <div className="space-y-6">
-        <h2 className="text-2xl font-bold">Overview</h2>
-        <div className="grid grid-cols-4 gap-4">
+      <div className="space-y-8">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Overview</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Monitor your creator outreach pipeline at a glance.
+          </p>
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[1, 2, 3, 4].map((i) => (
-            <Card key={i}>
-              <CardContent className="pt-6">
-                <div className="h-8 w-24 animate-pulse rounded bg-muted" />
-              </CardContent>
-            </Card>
+            <SkeletonCard key={i} />
           ))}
         </div>
       </div>
@@ -84,12 +102,17 @@ export default function OverviewPage() {
   const pendingCount = data.pending_decisions.length;
 
   return (
-    <div className="space-y-6">
-      <h2 className="text-2xl font-bold">Overview</h2>
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">Overview</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Monitor your creator outreach pipeline at a glance.
+        </p>
+      </div>
 
-      <div className="grid grid-cols-4 gap-4">
-        <StatCard title="Total Creators" value={data.creator_count} icon={Users} href="/creators" />
-        <StatCard title="Pending Decisions" value={pendingCount} icon={Inbox} href="/actions" />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard title="Total Creators" value={data.creator_count} icon={Users} href="/creators" accent />
+        <StatCard title="Pending Decisions" value={pendingCount} icon={Inbox} href="/actions" accent />
         <StatCard title="Milestones" value={data.milestones.length} icon={HandshakeIcon} />
         <StatCard
           title="Next Actions Due"
@@ -98,25 +121,46 @@ export default function OverviewPage() {
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Stage Distribution</CardTitle>
+            <CardTitle className="text-base">Stage Distribution</CardTitle>
           </CardHeader>
           <CardContent>
             {stageData.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No creators yet. Use the Simulator to generate data.</p>
+              <div className="flex h-[200px] items-center justify-center">
+                <p className="text-sm text-muted-foreground">
+                  No creators yet. Use the{" "}
+                  <Link href="/simulator" className="font-medium text-forest underline underline-offset-2">
+                    Simulator
+                  </Link>{" "}
+                  to generate data.
+                </p>
+              </div>
             ) : (
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={stageData} layout="vertical">
-                  <XAxis type="number" />
-                  <YAxis type="category" dataKey="name" width={180} fontSize={12} />
-                  <Tooltip />
-                  <Bar dataKey="count" radius={[0, 4, 4, 0]}>
+                  <XAxis type="number" tick={{ fontSize: 12, fill: "#5a6052" }} />
+                  <YAxis
+                    type="category"
+                    dataKey="name"
+                    width={180}
+                    tick={{ fontSize: 12, fill: "#5a6052" }}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      background: "#10130c",
+                      border: "none",
+                      borderRadius: "8px",
+                      color: "#eef0e8",
+                      fontSize: "13px",
+                    }}
+                  />
+                  <Bar dataKey="count" radius={[0, 6, 6, 0]}>
                     {stageData.map((entry) => (
                       <Cell
                         key={entry.key}
-                        fill={STAGE_CHART_COLORS[entry.key] || "#6b7280"}
+                        fill={STAGE_CHART_COLORS[entry.key] || "#5a6052"}
                       />
                     ))}
                   </Bar>
@@ -128,21 +172,22 @@ export default function OverviewPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Pending Decisions</CardTitle>
+            <CardTitle className="text-base">Pending Decisions</CardTitle>
           </CardHeader>
           <CardContent>
             {data.pending_decisions.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No pending decisions</p>
+              <div className="flex h-[200px] items-center justify-center">
+                <p className="text-sm text-muted-foreground">No pending decisions</p>
+              </div>
             ) : (
               <div className="space-y-2">
                 {data.pending_decisions.slice(0, 8).map((d) => (
                   <div
                     key={d.id}
-                    className="flex items-center justify-between rounded-md border px-3 py-2 text-sm"
+                    className="flex items-center justify-between rounded-lg border px-3 py-2.5 text-sm transition-colors hover:bg-muted/50"
                   >
-                    <div>
+                    <div className="flex items-center gap-2">
                       <span className="font-medium">{d.creator}</span>
-                      <span className="mx-2 text-muted-foreground">&middot;</span>
                       <span className="text-muted-foreground">{d.kind}</span>
                     </div>
                     <Badge variant="outline">{d.status}</Badge>
@@ -156,36 +201,43 @@ export default function OverviewPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Next Actions</CardTitle>
+          <CardTitle className="text-base">Next Actions</CardTitle>
         </CardHeader>
         <CardContent>
           {data.next_actions.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No upcoming actions</p>
+            <div className="flex h-[100px] items-center justify-center">
+              <p className="text-sm text-muted-foreground">No upcoming actions</p>
+            </div>
           ) : (
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b text-left text-muted-foreground">
-                  <th className="pb-2 font-medium">Creator</th>
-                  <th className="pb-2 font-medium">Action</th>
-                  <th className="pb-2 font-medium">Due</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.next_actions.slice(0, 10).map((a, i) => (
-                  <tr key={i} className="border-b last:border-0">
-                    <td className="py-2 font-medium">
-                      <Link href={`/creators/${a.creator}`} className="hover:underline">
-                        {a.creator}
-                      </Link>
-                    </td>
-                    <td className="py-2 text-muted-foreground">{a.action}</td>
-                    <td className="py-2 text-muted-foreground">
-                      {a.due ? new Date(a.due).toLocaleDateString() : "—"}
-                    </td>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b text-left">
+                    <th className="pb-3 font-medium text-muted-foreground">Creator</th>
+                    <th className="pb-3 font-medium text-muted-foreground">Action</th>
+                    <th className="pb-3 font-medium text-muted-foreground">Due</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {data.next_actions.slice(0, 10).map((a, i) => (
+                    <tr key={i} className="border-b last:border-0">
+                      <td className="py-3 font-medium">
+                        <Link
+                          href={`/creators/${a.creator}`}
+                          className="text-forest hover:underline"
+                        >
+                          {a.creator}
+                        </Link>
+                      </td>
+                      <td className="py-3 text-muted-foreground">{a.action}</td>
+                      <td className="py-3 text-muted-foreground">
+                        {a.due ? new Date(a.due).toLocaleDateString() : "—"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </CardContent>
       </Card>

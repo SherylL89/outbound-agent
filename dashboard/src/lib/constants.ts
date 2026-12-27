@@ -35,28 +35,28 @@ export const MONITORING_NAV: NavItem[] = [
 ];
 
 export const STAGE_COLORS: Record<string, string> = {
-  outreach: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300",
-  reply_received: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300",
-  review_needed: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300",
-  closed: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300",
+  outreach: "bg-lime/20 text-on-lime dark:bg-lime/15 dark:text-lime",
+  reply_received: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400",
+  review_needed: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400",
+  closed: "bg-muted text-muted-foreground",
 };
 
 export const STATUS_COLORS: Record<string, string> = {
-  pending: "bg-yellow-100 text-yellow-800",
-  approved: "bg-green-100 text-green-800",
-  sent: "bg-blue-100 text-blue-800",
-  stale: "bg-red-100 text-red-800",
-  uncertain: "bg-orange-100 text-orange-800",
+  pending: "bg-amber-50 text-amber-700 border-amber-200",
+  approved: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  sent: "bg-blue-50 text-blue-700 border-blue-200",
+  stale: "bg-red-50 text-red-700 border-red-200",
+  uncertain: "bg-orange-50 text-orange-700 border-orange-200",
 };
 
 export const NEGOTIATION_COLORS: Record<string, string> = {
   open: "bg-blue-500",
-  quote_received: "bg-yellow-500",
+  quote_received: "bg-amber-500",
   counter_sent: "bg-orange-500",
   revised_received: "bg-purple-500",
-  agreed: "bg-green-500",
+  agreed: "bg-emerald-500",
   escalated: "bg-red-500",
-  closed: "bg-gray-500",
+  closed: "bg-muted-foreground",
 };
 
 export const CONTRACT_STATES = ["draft", "sent", "viewed", "signed", "verified"] as const;

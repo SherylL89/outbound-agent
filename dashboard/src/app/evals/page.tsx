@@ -68,7 +68,10 @@ export default function EvalsPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold">Evaluations</h2>
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Evaluations</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Run evaluation suites and track quality metrics.</p>
+        </div>
         <Button onClick={handleRun} disabled={running}>
           {running ? "Running..." : "Run Evaluations"}
         </Button>
@@ -147,12 +150,12 @@ export default function EvalsPage() {
                     width={180}
                     fontSize={12}
                   />
-                  <Tooltip formatter={(v) => `${v}%`} />
+                  <Tooltip formatter={(v) => `${v}%`} contentStyle={{ background: "#10130c", border: "none", borderRadius: "8px", color: "#eef0e8", fontSize: "13px" }} />
                   <Bar dataKey="pass_rate" radius={[0, 4, 4, 0]}>
                     {chartData.map((entry, i) => (
                       <Cell
                         key={i}
-                        fill={entry.passed ? "#22c55e" : "#ef4444"}
+                        fill={entry.passed ? "#1f6b45" : "#ef4444"}
                       />
                     ))}
                   </Bar>

@@ -68,7 +68,10 @@ export default function TemplatesPage() {
   if (loadingClients) {
     return (
       <div className="space-y-6">
-        <h2 className="text-2xl font-bold">Templates</h2>
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Templates</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Browse and preview email templates for outreach sequences.</p>
+        </div>
         <Skeleton className="h-64 w-full" />
       </div>
     );
@@ -77,7 +80,10 @@ export default function TemplatesPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold">Templates</h2>
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Templates</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Browse and preview email templates for outreach sequences.</p>
+        </div>
         <Select value={selectedClient} onValueChange={(v) => setSelectedClient(v ?? "default")}>
           <SelectTrigger className="w-48">
             <SelectValue placeholder="Client" />

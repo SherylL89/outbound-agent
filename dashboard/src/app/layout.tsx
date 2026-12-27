@@ -30,11 +30,11 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex">
+      <body className="flex h-full bg-background text-foreground">
         <ThemeProvider>
           <Sidebar />
           <main className="flex-1 overflow-y-auto">
-            <div className="mx-auto max-w-7xl px-6 py-6">{children}</div>
+            <div className="mx-auto max-w-6xl px-8 py-8">{children}</div>
           </main>
         </ThemeProvider>
       </body>

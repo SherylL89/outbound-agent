@@ -32,7 +32,10 @@ export default function MeetingsPage() {
   if (isLoading || !data) {
     return (
       <div className="space-y-6">
-        <h2 className="text-2xl font-bold">Meetings</h2>
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Meetings</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Schedule, track, and follow up on creator meetings.</p>
+        </div>
         <div className="space-y-3">
           {[1, 2, 3].map((i) => (
             <Skeleton key={i} className="h-16 w-full rounded-md" />

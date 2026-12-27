@@ -21,7 +21,7 @@ import {
   Legend,
 } from "recharts";
 
-const PIE_COLORS = ["#3b82f6", "#22c55e", "#eab308", "#ef4444", "#8b5cf6", "#f97316", "#6b7280", "#ec4899"];
+const PIE_COLORS = ["#d6f24b", "#1f6b45", "#10130c", "#5a6052", "#a9af9e", "#e8e8e1", "#eab308", "#ef4444"];
 
 interface SimResult {
   campaign_id: string;
@@ -97,7 +97,10 @@ export default function SimulatorPage() {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold">Data Simulator</h2>
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">Data Simulator</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Generate synthetic creator data to test the outreach pipeline.</p>
+      </div>
 
       <Card>
         <CardHeader>
@@ -188,7 +191,7 @@ export default function SimulatorPage() {
             onClick={handleGenerate}
             disabled={running}
             size="lg"
-            className="w-full"
+            className="w-full bg-lime text-on-lime hover:bg-lime-hi font-semibold"
           >
             {running ? "Generating..." : "Generate Data"}
           </Button>
@@ -257,8 +260,8 @@ export default function SimulatorPage() {
                       width={160}
                       fontSize={12}
                     />
-                    <Tooltip />
-                    <Bar dataKey="count" fill="#3b82f6" radius={[0, 4, 4, 0]} />
+                    <Tooltip contentStyle={{ background: "#10130c", border: "none", borderRadius: "8px", color: "#eef0e8", fontSize: "13px" }} />
+                    <Bar dataKey="count" fill="#d6f24b" radius={[0, 4, 4, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>
@@ -286,7 +289,7 @@ export default function SimulatorPage() {
                         />
                       ))}
                     </Pie>
-                    <Tooltip />
+                    <Tooltip contentStyle={{ background: "#10130c", border: "none", borderRadius: "8px", color: "#eef0e8", fontSize: "13px" }} />
                     <Legend />
                   </PieChart>
                 </ResponsiveContainer>
@@ -315,7 +318,7 @@ export default function SimulatorPage() {
                         />
                       ))}
                     </Pie>
-                    <Tooltip />
+                    <Tooltip contentStyle={{ background: "#10130c", border: "none", borderRadius: "8px", color: "#eef0e8", fontSize: "13px" }} />
                     <Legend />
                   </PieChart>
                 </ResponsiveContainer>

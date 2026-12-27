@@ -44,7 +44,10 @@ export default function ContractsPage() {
   if (isLoading) {
     return (
       <div className="space-y-6">
-        <h2 className="text-2xl font-bold">Contracts</h2>
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Contracts</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Monitor the contract pipeline from draft to signed.</p>
+        </div>
         <div className="space-y-3">
           {[1, 2, 3].map((i) => (
             <Skeleton key={i} className="h-16 w-full rounded-md" />
