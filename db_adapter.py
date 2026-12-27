@@ -211,9 +211,9 @@ class PostgresConnection:
                 f"WHERE table_name = '{table}'"
             )
 
-        # BEGIN IMMEDIATE -> BEGIN
-        if stripped == "BEGIN IMMEDIATE":
-            return "BEGIN"
+        # BEGIN IMMEDIATE -> no-op on Postgres (autocommit=False already wraps in txn)
+        if stripped == "BEGIN IMMEDIATE" or stripped == "BEGIN":
+            return "SELECT 1"
 
         # INSERT OR REPLACE -> ON CONFLICT ... DO UPDATE
         sql = self._translate_upsert(sql)

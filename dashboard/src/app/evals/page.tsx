@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { LoadError } from "@/components/crm/load-error";
 import {
   BarChart,
   Bar,
@@ -32,7 +33,7 @@ interface EvalReport {
 }
 
 export default function EvalsPage() {
-  const { data: tracks, isLoading } = useSWR<string[]>(
+  const { data: tracks, isLoading, error: tracksError, mutate: mutateTracks } = useSWR<string[]>(
     "/api/evals/tracks",
     fetcher,
   );
@@ -83,7 +84,9 @@ export default function EvalsPage() {
           <CardTitle>Available Eval Tracks</CardTitle>
         </CardHeader>
         <CardContent>
-          {isLoading ? (
+          {tracksError ? (
+            <LoadError resource="eval tracks" retry={mutateTracks} />
+          ) : isLoading ? (
             <Skeleton className="h-8 w-48" />
           ) : !tracks || tracks.length === 0 ? (
             <p className="text-sm text-muted-foreground">

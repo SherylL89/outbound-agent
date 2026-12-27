@@ -1,5 +1,6 @@
 "use client";
 
+import { useSWRConfig } from "swr";
 import { LoadError } from "@/components/crm/load-error";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -21,7 +22,6 @@ import { useCallback } from "react";
 
 type EnrichedCreator = Creator & {
   actions?: Action[];
-  events?: any[];
   milestones?: Milestone[];
 };
 
@@ -31,6 +31,7 @@ function formatDate(value: string | null | undefined): string {
 }
 
 export default function ContactDetailPage() {
+  const { mutate: globalMutate } = useSWRConfig();
   const params = useParams();
   const id = params.id as string;
 
@@ -40,9 +41,9 @@ export default function ContactDetailPage() {
     error?: Error;
     mutate: () => void;
   };
-  const { data: negotiation, isLoading: negLoading, mutate: mutateNeg } = useNegotiationForCreator(id) as any;
-  const { data: meetings, isLoading: meetLoading, mutate: mutateMeet } = useMeetingsForCreator(id) as any;
-  const { data: contracts, isLoading: contLoading, mutate: mutateCont } = useContractsForCreator(id) as any;
+  const { data: negotiation, isLoading: negLoading, mutate: mutateNeg } = useNegotiationForCreator(id);
+  const { data: meetings, isLoading: meetLoading, mutate: mutateMeet } = useMeetingsForCreator(id);
+  const { data: contracts, isLoading: contLoading, mutate: mutateCont } = useContractsForCreator(id);
 
   const actions = creator?.actions ?? [];
   const milestones = creator?.milestones ?? [];
@@ -57,18 +58,21 @@ export default function ContactDetailPage() {
 
   const isLoading = creatorLoading || negLoading || meetLoading || contLoading;
 
-  const workflowStage = creator
-    ? creator.workflow_stage ?? computeStage(creator, negotiation ?? null, meetings ?? [], contracts ?? [])
-    : null;
-
   const hasActiveNegotiation = !!negotiation && negotiation.status !== "closed";
 
   const refreshAll = useCallback(() => {
     mutateCreator();
-    mutateNeg?.();
-    mutateMeet?.();
-    mutateCont?.();
-  }, [mutateCreator, mutateNeg, mutateMeet, mutateCont]);
+    mutateNeg();
+    mutateMeet();
+    mutateCont();
+    void globalMutate(
+      (key) => typeof key === "string" &&
+        (key === "/api/pilot/creators" || key.startsWith("/api/pilot/creators?") ||
+          key === "/api/pilot/summary"),
+      undefined,
+      { revalidate: true },
+    );
+  }, [globalMutate, mutateCreator, mutateNeg, mutateMeet, mutateCont]);
 
   if (creatorLoading) {
     return (
@@ -101,6 +105,9 @@ export default function ContactDetailPage() {
       </div>
     );
   }
+
+  const workflowStage = creator.workflow_stage ??
+    computeStage(creator, negotiation ?? null, meetings ?? [], contracts ?? []);
 
   return (
     <div className="space-y-6">
@@ -165,9 +172,9 @@ export default function ContactDetailPage() {
               </div>
               <div className="flex justify-between gap-4 text-right [overflow-wrap:anywhere] [&>span:first-child]:shrink-0">
                 <span className="text-muted-foreground">Stage</span>
-                <Badge className={WORKFLOW_STAGE_COLORS[workflowStage ?? creator.stage] ?? ""}>
-                  {WORKFLOW_STAGE_LABELS[workflowStage ?? creator.stage] ??
-                    (workflowStage ?? creator.stage).replace(/_/g, " ")}
+                <Badge className={WORKFLOW_STAGE_COLORS[workflowStage] ?? ""}>
+                  {WORKFLOW_STAGE_LABELS[workflowStage] ??
+                    workflowStage.replace(/_/g, " ")}
                 </Badge>
               </div>
               <div className="flex justify-between gap-4 text-right [overflow-wrap:anywhere] [&>span:first-child]:shrink-0">
@@ -187,7 +194,7 @@ export default function ContactDetailPage() {
               <CardTitle className="text-lg">Workflow Stage</CardTitle>
             </CardHeader>
             <CardContent>
-              <StageStepper currentStage={workflowStage ?? creator.stage} />
+              <StageStepper currentStage={workflowStage} />
             </CardContent>
           </Card>
 

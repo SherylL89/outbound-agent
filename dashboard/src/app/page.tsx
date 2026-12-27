@@ -7,6 +7,7 @@ import type { Summary } from "@/lib/types";
 import { usePipeline } from "@/lib/hooks/use-pipeline";
 import { PipelineBoard } from "@/components/crm/pipeline-board";
 import { OwnerFilter } from "@/components/crm/owner-filter";
+import { LoadError } from "@/components/crm/load-error";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Users, Inbox, TrendingUp, Briefcase, AlertCircle, Trophy } from "lucide-react";
 import Link from "next/link";
@@ -51,7 +52,7 @@ function StatCard({
 
 export default function PipelinePage() {
   const [ownerFilter, setOwnerFilter] = useState("all");
-  const { cards, metrics, owners, isLoading, teamLeaderboard } = usePipeline();
+  const { cards, metrics, owners, isLoading, teamLeaderboard, error, mutate } = usePipeline();
   const { data: summary } = useSWR<Summary>("/api/pilot/summary", fetcher, {
     refreshInterval: 10000,
   });
@@ -73,6 +74,8 @@ export default function PipelinePage() {
         </div>
         <OwnerFilter owners={owners} value={ownerFilter} onChange={setOwnerFilter} />
       </div>
+
+      {error && <LoadError resource="pipeline" retry={mutate} />}
 
       {/* Funnel metrics */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">

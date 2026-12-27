@@ -16,11 +16,12 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Template } from "@/lib/types";
+import { LoadError } from "@/components/crm/load-error";
 
 export default function TemplatesPage() {
-  const { data: clients, isLoading: loadingClients } = useTemplateClients();
+  const { data: clients, isLoading: loadingClients, error: clientsError, mutate: mutateClients } = useTemplateClients();
   const [selectedClient, setSelectedClient] = useState("default");
-  const { data: templates, isLoading: loadingTemplates } =
+  const { data: templates, isLoading: loadingTemplates, error: templatesError, mutate: mutateTemplates } =
     useTemplates(selectedClient);
   const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(
     null,
@@ -65,6 +66,18 @@ export default function TemplatesPage() {
     }
   }
 
+  if (clientsError) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Templates</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Browse and preview email templates for outreach sequences.</p>
+        </div>
+        <LoadError resource="clients" retry={mutateClients} />
+      </div>
+    );
+  }
+
   if (loadingClients) {
     return (
       <div className="space-y-6">
@@ -101,7 +114,9 @@ export default function TemplatesPage() {
       <div className="grid grid-cols-3 gap-6">
         {/* Template list */}
         <div className="space-y-2">
-          {loadingTemplates ? (
+          {templatesError ? (
+            <LoadError resource="templates" retry={mutateTemplates} />
+          ) : loadingTemplates ? (
             [1, 2, 3].map((i) => (
               <Skeleton key={i} className="h-12 w-full" />
             ))

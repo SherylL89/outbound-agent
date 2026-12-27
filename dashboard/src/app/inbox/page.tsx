@@ -1,5 +1,6 @@
 "use client";
 
+import { useSWRConfig } from "swr";
 import { useState, useEffect, useMemo } from "react";
 import { LoadError } from "@/components/crm/load-error";
 import Link from "next/link";
@@ -56,6 +57,7 @@ function CreatorContext({ creatorId }: { creatorId: string }) {
 }
 
 export default function InboxPage() {
+  const { mutate: globalMutate } = useSWRConfig();
   const [filter, setFilter] = useState<Filter>("pending");
   const [ownerFilter, setOwnerFilter] = useState("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -115,7 +117,15 @@ export default function InboxPage() {
         method: "POST",
         body: JSON.stringify({ actor: "dashboard" }),
       });
-      await mutate();
+      await Promise.all([
+        mutate(),
+        globalMutate(
+          (key) => typeof key === "string" &&
+            (key.startsWith("/api/pilot/creators") || key === "/api/pilot/summary"),
+          undefined,
+          { revalidate: true },
+        ),
+      ]);
     } catch {
       setFailedApproval(actionId);
     } finally {

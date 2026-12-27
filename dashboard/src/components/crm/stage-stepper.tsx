@@ -1,10 +1,10 @@
 "use client";
 
-import { CRM_STAGES, CRM_STAGE_LABELS, CRM_STAGE_DOT_COLORS } from "@/lib/constants";
+import { CRM_STAGES, CRM_STAGE_LABELS, CRM_STAGE_DOT_COLORS, type WorkflowStage } from "@/lib/constants";
 import { Check } from "lucide-react";
 
-export function StageStepper({ currentStage }: { currentStage: string }) {
-  const currentIdx = CRM_STAGES.indexOf(currentStage as any);
+export function StageStepper({ currentStage }: { currentStage: WorkflowStage }) {
+  const currentIdx = CRM_STAGES.indexOf(currentStage);
 
   return (
     <div className="space-y-1">

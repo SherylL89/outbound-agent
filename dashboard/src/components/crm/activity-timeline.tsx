@@ -93,16 +93,18 @@ function EmailActions({
 
 function NegotiationActions({
   round,
+  isLatest,
   negotiationId,
   onRefresh,
 }: {
   round: NegotiationRound;
+  isLatest: boolean;
   negotiationId: string;
   onRefresh: () => void;
 }) {
   const { loading, error, submit: action } = useTimelineAction(`/api/negotiations/${negotiationId}`, onRefresh);
 
-  // Only show actions on the latest round that's actionable
+  if (!isLatest) return null;
   // negotiator.py writes round states: quote, counter, revised, agreed
   if (!["quote", "revised", "counter"].includes(round.state)) return null;
 
@@ -242,6 +244,12 @@ export function ActivityTimeline({
   onRefresh?: () => void;
 }) {
   const refresh = onRefresh ?? (() => {});
+  const maxNegSeq = entries.reduce(
+    (max, entry) => entry.kind === "negotiation"
+      ? Math.max(max, (entry.data as NegotiationRound).seq)
+      : max,
+    0,
+  );
 
   if (entries.length === 0) {
     return (
@@ -256,6 +264,7 @@ export function ActivityTimeline({
       {entries.map((entry) => {
         const Icon = KIND_ICONS[entry.kind];
         const iconColor = KIND_COLORS[entry.kind];
+        const round = entry.kind === "negotiation" ? (entry.data as NegotiationRound) : null;
         const meeting = entry.kind === "meeting" ? (entry.data as Meeting) : null;
         const showOutcome = meeting?.outcome && meeting.status === "completed";
 
@@ -300,9 +309,10 @@ export function ActivityTimeline({
               {onRefresh && entry.kind === "email" && (
                 <EmailActions action={entry.data as Action} onRefresh={refresh} />
               )}
-              {onRefresh && entry.kind === "negotiation" && negotiationId && (
+              {onRefresh && round && negotiationId && (
                 <NegotiationActions
-                  round={entry.data as NegotiationRound}
+                  round={round}
+                  isLatest={round.seq === maxNegSeq}
                   negotiationId={negotiationId}
                   onRefresh={refresh}
                 />

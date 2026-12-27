@@ -73,23 +73,30 @@ export function computeStage(
 }
 
 export function usePipeline() {
-  const { data: creators, isLoading: creatorsLoading } = useSWR<Creator[]>(
+  const { data: creators, isLoading: creatorsLoading, error: creatorsError, mutate: mutateCreators } = useSWR<Creator[]>(
     "/api/pilot/creators",
     fetcher,
     { refreshInterval: 10000 },
   );
-  const { data: negotiations, isLoading: negsLoading } = useSWR<Negotiation[]>(
+  const { data: negotiations, isLoading: negsLoading, error: negotiationsError, mutate: mutateNegotiations } = useSWR<Negotiation[]>(
     "/api/negotiations",
     fetcher,
     { refreshInterval: 10000 },
   );
-  const { data: pendingMeetings } = useSWR<Meeting[]>(
+  const { data: pendingMeetings, error: meetingsError, mutate: mutateMeetings } = useSWR<Meeting[]>(
     "/api/meetings/pending",
     fetcher,
     { refreshInterval: 10000 },
   );
 
   const isLoading = creatorsLoading || negsLoading;
+  const error = creatorsError || negotiationsError || meetingsError;
+
+  function mutate() {
+    mutateCreators();
+    mutateNegotiations();
+    mutateMeetings();
+  }
 
   // Build lookup maps
   const negMap = new Map<string, Negotiation>();
@@ -175,5 +182,5 @@ export function usePipeline() {
   // Extract unique owners for filter
   const owners = [...new Set(cards.map((c) => c.owner).filter(Boolean))] as string[];
 
-  return { cards, metrics, owners, isLoading, teamLeaderboard };
+  return { cards, metrics, owners, isLoading, teamLeaderboard, error, mutate };
 }
