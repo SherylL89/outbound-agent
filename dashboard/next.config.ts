@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
-const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const raw = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const apiUrl = raw.startsWith("http") ? raw : `https://${raw}`;
 
 const nextConfig: NextConfig = {
   async rewrites() {
