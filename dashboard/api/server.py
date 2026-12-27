@@ -26,7 +26,9 @@ _agent_root = Path(__file__).resolve().parent.parent.parent
 async def lifespan(app: FastAPI):
     # DATABASE_URL takes priority (Supabase Postgres); falls back to DB_PATH (SQLite)
     db_path = os.environ.get("DATABASE_URL") or os.environ.get("DB_PATH", str(_agent_root / "pilot.db"))
-    config_path = os.environ.get("CONFIG_PATH", str(_agent_root / "tests" / "config.json"))
+    config_raw = os.environ.get("CONFIG_PATH", str(_agent_root / "tests" / "config.json"))
+    # Resolve relative paths against the agent root (repo root), not cwd
+    config_path = str(_agent_root / config_raw) if not os.path.isabs(config_raw) else config_raw
     deps.init(db_path, config_path)
     yield
 
