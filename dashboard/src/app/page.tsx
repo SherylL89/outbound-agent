@@ -40,17 +40,37 @@ function StatCard({
   accent?: boolean;
 }) {
   const content = (
-    <Card className="transition-all" style={href ? { cursor: "pointer" } : undefined}>
+    <Card
+      className="transition-all hover:shadow-md"
+      style={{
+        cursor: href ? "pointer" : undefined,
+        borderRadius: "16px",
+        border: "1px solid #e8e8e1",
+      }}
+    >
       <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <CardTitle className="text-xs font-medium text-muted-foreground">
+        <CardTitle className="text-xs font-medium" style={{ color: "#5a6052" }}>
           {title}
         </CardTitle>
-        <div className="rounded-md p-1.5" style={accent ? { background: "rgba(214,242,75,0.1)" } : undefined}>
-          <Icon className="h-4 w-4" style={accent ? { color: "#1f6b45" } : { color: "var(--muted-foreground)" }} />
+        <div
+          className="rounded-lg p-2"
+          style={{
+            background: accent ? "rgba(214,242,75,0.15)" : "#f5f5f1",
+          }}
+        >
+          <Icon
+            className="h-4 w-4"
+            style={{ color: accent ? "#1f6b45" : "#5a6052" }}
+          />
         </div>
       </CardHeader>
       <CardContent>
-        <div className="text-3xl font-semibold tracking-tight">{value}</div>
+        <div
+          className="text-3xl font-semibold tracking-tight"
+          style={{ color: "#10130c" }}
+        >
+          {value}
+        </div>
       </CardContent>
     </Card>
   );
@@ -59,7 +79,7 @@ function StatCard({
 
 function SkeletonCard() {
   return (
-    <Card>
+    <Card style={{ borderRadius: "16px", border: "1px solid #e8e8e1" }}>
       <CardContent className="pt-6">
         <div className="space-y-3">
           <div className="h-3 w-20 animate-pulse rounded bg-muted" />
@@ -79,8 +99,10 @@ export default function OverviewPage() {
     return (
       <div className="space-y-8">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Overview</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <h1 className="text-2xl font-semibold tracking-tight" style={{ color: "#10130c" }}>
+            Overview
+          </h1>
+          <p className="mt-1 text-sm" style={{ color: "#5a6052" }}>
             Monitor your creator outreach pipeline at a glance.
           </p>
         </div>
@@ -104,8 +126,10 @@ export default function OverviewPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Overview</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <h1 className="text-2xl font-semibold tracking-tight" style={{ color: "#10130c" }}>
+          Overview
+        </h1>
+        <p className="mt-1 text-sm" style={{ color: "#5a6052" }}>
           Monitor your creator outreach pipeline at a glance.
         </p>
       </div>
@@ -122,16 +146,22 @@ export default function OverviewPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <Card>
+        <Card style={{ borderRadius: "16px", border: "1px solid #e8e8e1" }}>
           <CardHeader>
-            <CardTitle className="text-base">Stage Distribution</CardTitle>
+            <CardTitle className="text-base font-semibold" style={{ color: "#10130c" }}>
+              Stage Distribution
+            </CardTitle>
           </CardHeader>
           <CardContent>
             {stageData.length === 0 ? (
               <div className="flex h-[200px] items-center justify-center">
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm" style={{ color: "#5a6052" }}>
                   No creators yet. Use the{" "}
-                  <Link href="/simulator" className="font-medium underline underline-offset-2" style={{ color: "#1f6b45" }}>
+                  <Link
+                    href="/simulator"
+                    className="font-medium underline underline-offset-2"
+                    style={{ color: "#1f6b45" }}
+                  >
                     Simulator
                   </Link>{" "}
                   to generate data.
@@ -151,7 +181,7 @@ export default function OverviewPage() {
                     contentStyle={{
                       background: "#10130c",
                       border: "none",
-                      borderRadius: "8px",
+                      borderRadius: "12px",
                       color: "#eef0e8",
                       fontSize: "13px",
                     }}
@@ -170,27 +200,36 @@ export default function OverviewPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card style={{ borderRadius: "16px", border: "1px solid #e8e8e1" }}>
           <CardHeader>
-            <CardTitle className="text-base">Pending Decisions</CardTitle>
+            <CardTitle className="text-base font-semibold" style={{ color: "#10130c" }}>
+              Pending Decisions
+            </CardTitle>
           </CardHeader>
           <CardContent>
             {data.pending_decisions.length === 0 ? (
               <div className="flex h-[200px] items-center justify-center">
-                <p className="text-sm text-muted-foreground">No pending decisions</p>
+                <p className="text-sm" style={{ color: "#5a6052" }}>No pending decisions</p>
               </div>
             ) : (
               <div className="space-y-2">
                 {data.pending_decisions.slice(0, 8).map((d) => (
                   <div
                     key={d.id}
-                    className="flex items-center justify-between rounded-lg border px-3 py-2.5 text-sm transition-colors hover:bg-muted/50"
+                    className="flex items-center justify-between px-3 py-2.5 text-sm transition-colors"
+                    style={{
+                      borderRadius: "10px",
+                      border: "1px solid #e8e8e1",
+                      background: "#ffffff",
+                    }}
                   >
                     <div className="flex items-center gap-2">
-                      <span className="font-medium">{d.creator}</span>
-                      <span className="text-muted-foreground">{d.kind}</span>
+                      <span className="font-medium" style={{ color: "#10130c" }}>{d.creator}</span>
+                      <span style={{ color: "#5a6052" }}>{d.kind}</span>
                     </div>
-                    <Badge variant="outline">{d.status}</Badge>
+                    <Badge variant="outline" style={{ borderColor: "#e8e8e1", color: "#5a6052" }}>
+                      {d.status}
+                    </Badge>
                   </div>
                 ))}
               </div>
@@ -199,28 +238,30 @@ export default function OverviewPage() {
         </Card>
       </div>
 
-      <Card>
+      <Card style={{ borderRadius: "16px", border: "1px solid #e8e8e1" }}>
         <CardHeader>
-          <CardTitle className="text-base">Next Actions</CardTitle>
+          <CardTitle className="text-base font-semibold" style={{ color: "#10130c" }}>
+            Next Actions
+          </CardTitle>
         </CardHeader>
         <CardContent>
           {data.next_actions.length === 0 ? (
             <div className="flex h-[100px] items-center justify-center">
-              <p className="text-sm text-muted-foreground">No upcoming actions</p>
+              <p className="text-sm" style={{ color: "#5a6052" }}>No upcoming actions</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b text-left">
-                    <th className="pb-3 font-medium text-muted-foreground">Creator</th>
-                    <th className="pb-3 font-medium text-muted-foreground">Action</th>
-                    <th className="pb-3 font-medium text-muted-foreground">Due</th>
+                  <tr style={{ borderBottom: "1px solid #e8e8e1" }} className="text-left">
+                    <th className="pb-3 font-medium" style={{ color: "#5a6052" }}>Creator</th>
+                    <th className="pb-3 font-medium" style={{ color: "#5a6052" }}>Action</th>
+                    <th className="pb-3 font-medium" style={{ color: "#5a6052" }}>Due</th>
                   </tr>
                 </thead>
                 <tbody>
                   {data.next_actions.slice(0, 10).map((a, i) => (
-                    <tr key={i} className="border-b last:border-0">
+                    <tr key={i} style={{ borderBottom: "1px solid #e8e8e1" }}>
                       <td className="py-3 font-medium">
                         <Link
                           href={`/creators/${a.creator}`}
@@ -230,8 +271,8 @@ export default function OverviewPage() {
                           {a.creator}
                         </Link>
                       </td>
-                      <td className="py-3 text-muted-foreground">{a.action}</td>
-                      <td className="py-3 text-muted-foreground">
+                      <td className="py-3" style={{ color: "#5a6052" }}>{a.action}</td>
+                      <td className="py-3" style={{ color: "#5a6052" }}>
                         {a.due ? new Date(a.due).toLocaleDateString() : "—"}
                       </td>
                     </tr>

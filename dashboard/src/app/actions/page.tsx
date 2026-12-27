@@ -30,7 +30,6 @@ export default function ActionsPage() {
 
   const actions: Action[] = data ?? [];
 
-  // Reset selection when the list changes and selected action is no longer present
   useEffect(() => {
     if (actions.length === 0) {
       setSelectedId(null);
@@ -61,21 +60,29 @@ export default function ActionsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Inbox</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Review and approve AI-generated outreach drafts.</p>
+        <h1 className="text-2xl font-semibold tracking-tight" style={{ color: "#10130c" }}>
+          Inbox
+        </h1>
+        <p className="mt-1 text-sm" style={{ color: "#5a6052" }}>
+          Review and approve AI-generated outreach drafts.
+        </p>
       </div>
 
       {/* Filter bar */}
       <div className="flex items-center gap-2">
         {FILTERS.map((f) => (
-          <Button
+          <button
             key={f}
-            variant={filter === f ? "default" : "outline"}
-            size="sm"
             onClick={() => setFilter(f)}
+            className="px-4 py-1.5 text-sm font-medium rounded-full transition-colors"
+            style={
+              filter === f
+                ? { background: "#d6f24b", color: "#10130c" }
+                : { background: "#f5f5f1", color: "#5a6052", border: "1px solid #e8e8e1" }
+            }
           >
             {f.charAt(0).toUpperCase() + f.slice(1)}
-          </Button>
+          </button>
         ))}
       </div>
 
@@ -92,7 +99,7 @@ export default function ActionsPage() {
           </div>
         </div>
       ) : actions.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm" style={{ color: "#5a6052" }}>
           No {filter === "all" ? "" : filter + " "}actions found.
         </p>
       ) : (
@@ -100,43 +107,46 @@ export default function ActionsPage() {
           {/* Left: action list */}
           <div className="col-span-1 space-y-2 max-h-[calc(100vh-220px)] overflow-y-auto pr-1">
             {actions.map((action) => (
-              <Card
+              <div
                 key={action.id}
-                className="cursor-pointer transition-colors"
-                style={action.id === selectedId
-                  ? { boxShadow: "0 0 0 2px rgba(214,242,75,0.5)", background: "var(--muted)" }
-                  : undefined
-                }
+                className="cursor-pointer transition-all p-3 space-y-1"
+                style={{
+                  borderRadius: "12px",
+                  border: action.id === selectedId
+                    ? "2px solid #d6f24b"
+                    : "1px solid #e8e8e1",
+                  background: action.id === selectedId ? "#fafaf6" : "#ffffff",
+                }}
                 onClick={() => setSelectedId(action.id)}
               >
-                <CardContent className="p-3 space-y-1">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium truncate">
-                      {action.creator}
-                    </span>
-                    <Badge
-                      variant="secondary"
-                      className={STATUS_COLORS[action.status] ?? ""}
-                    >
-                      {action.status}
-                    </Badge>
-                  </div>
-                  <div className="flex items-center justify-between text-xs text-muted-foreground">
-                    <span>{action.kind.replace(/_/g, " ")}</span>
-                    <span>{formatDate(action.created_at)}</span>
-                  </div>
-                </CardContent>
-              </Card>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-medium truncate" style={{ color: "#10130c" }}>
+                    {action.creator}
+                  </span>
+                  <Badge
+                    variant="secondary"
+                    className={STATUS_COLORS[action.status] ?? ""}
+                  >
+                    {action.status}
+                  </Badge>
+                </div>
+                <div className="flex items-center justify-between text-xs" style={{ color: "#5a6052" }}>
+                  <span>{action.kind.replace(/_/g, " ")}</span>
+                  <span>{formatDate(action.created_at)}</span>
+                </div>
+              </div>
             ))}
           </div>
 
           {/* Right: action detail */}
           <div className="col-span-2">
             {selected ? (
-              <Card>
+              <Card style={{ borderRadius: "16px", border: "1px solid #e8e8e1" }}>
                 <CardHeader>
                   <div className="flex items-center justify-between">
-                    <CardTitle className="text-lg">Action Detail</CardTitle>
+                    <CardTitle className="text-lg font-semibold" style={{ color: "#10130c" }}>
+                      Action Detail
+                    </CardTitle>
                     <Badge
                       variant="secondary"
                       className={STATUS_COLORS[selected.status] ?? ""}
@@ -148,7 +158,7 @@ export default function ActionsPage() {
                 <CardContent className="space-y-4">
                   <div className="grid grid-cols-2 gap-4 text-sm">
                     <div>
-                      <span className="text-muted-foreground">Creator</span>
+                      <span style={{ color: "#5a6052" }}>Creator</span>
                       <p className="font-medium">
                         <Link
                           href={`/creators/${selected.creator}`}
@@ -160,35 +170,31 @@ export default function ActionsPage() {
                       </p>
                     </div>
                     <div>
-                      <span className="text-muted-foreground">Kind</span>
-                      <p className="font-medium">
+                      <span style={{ color: "#5a6052" }}>Kind</span>
+                      <p className="font-medium" style={{ color: "#10130c" }}>
                         {selected.kind.replace(/_/g, " ")}
                       </p>
                     </div>
                     <div>
-                      <span className="text-muted-foreground">Version</span>
-                      <p className="font-medium">{selected.version}</p>
+                      <span style={{ color: "#5a6052" }}>Version</span>
+                      <p className="font-medium" style={{ color: "#10130c" }}>{selected.version}</p>
                     </div>
                     <div>
-                      <span className="text-muted-foreground">Created</span>
-                      <p className="font-medium">
+                      <span style={{ color: "#5a6052" }}>Created</span>
+                      <p className="font-medium" style={{ color: "#10130c" }}>
                         {formatDate(selected.created_at)}
                       </p>
                     </div>
                     {selected.approved_by && (
                       <div>
-                        <span className="text-muted-foreground">
-                          Approved By
-                        </span>
-                        <p className="font-medium">{selected.approved_by}</p>
+                        <span style={{ color: "#5a6052" }}>Approved By</span>
+                        <p className="font-medium" style={{ color: "#10130c" }}>{selected.approved_by}</p>
                       </div>
                     )}
                     {selected.approved_at && (
                       <div>
-                        <span className="text-muted-foreground">
-                          Approved At
-                        </span>
-                        <p className="font-medium">
+                        <span style={{ color: "#5a6052" }}>Approved At</span>
+                        <p className="font-medium" style={{ color: "#10130c" }}>
                           {formatDate(selected.approved_at)}
                         </p>
                       </div>
@@ -200,22 +206,22 @@ export default function ActionsPage() {
                     try {
                       const p = JSON.parse(selected.payload);
                       return (
-                        <div className="rounded-lg border bg-muted/30">
-                          <div className="border-b px-4 py-3 space-y-1 text-sm">
+                        <div style={{ borderRadius: "12px", border: "1px solid #e8e8e1", overflow: "hidden" }}>
+                          <div className="px-4 py-3 space-y-1 text-sm" style={{ borderBottom: "1px solid #e8e8e1", background: "#fafaf6" }}>
                             <div className="flex gap-2">
-                              <span className="text-muted-foreground w-14 shrink-0">To:</span>
-                              <span className="font-medium">{p.to}</span>
+                              <span className="w-14 shrink-0" style={{ color: "#5a6052" }}>To:</span>
+                              <span className="font-medium" style={{ color: "#10130c" }}>{p.to}</span>
                             </div>
                             <div className="flex gap-2">
-                              <span className="text-muted-foreground w-14 shrink-0">From:</span>
-                              <span>{p.from}</span>
+                              <span className="w-14 shrink-0" style={{ color: "#5a6052" }}>From:</span>
+                              <span style={{ color: "#4d5247" }}>{p.from}</span>
                             </div>
                             <div className="flex gap-2">
-                              <span className="text-muted-foreground w-14 shrink-0">Subject:</span>
-                              <span className="font-semibold">{p.subject}</span>
+                              <span className="w-14 shrink-0" style={{ color: "#5a6052" }}>Subject:</span>
+                              <span className="font-semibold" style={{ color: "#10130c" }}>{p.subject}</span>
                             </div>
                           </div>
-                          <div className="px-4 py-4 text-sm whitespace-pre-wrap leading-relaxed max-h-[300px] overflow-y-auto">
+                          <div className="px-4 py-4 text-sm whitespace-pre-wrap leading-relaxed max-h-[300px] overflow-y-auto" style={{ color: "#10130c" }}>
                             {p.body}
                           </div>
                         </div>
@@ -223,8 +229,8 @@ export default function ActionsPage() {
                     } catch {
                       return (
                         <div>
-                          <span className="text-sm text-muted-foreground">Payload</span>
-                          <pre className="mt-1 whitespace-pre-wrap rounded-md border bg-muted p-4 text-sm font-mono max-h-[400px] overflow-y-auto">
+                          <span className="text-sm" style={{ color: "#5a6052" }}>Payload</span>
+                          <pre className="mt-1 whitespace-pre-wrap p-4 text-sm font-mono max-h-[400px] overflow-y-auto" style={{ borderRadius: "12px", border: "1px solid #e8e8e1", background: "#f5f5f1" }}>
                             <code>{selected.payload}</code>
                           </pre>
                         </div>
@@ -235,18 +241,20 @@ export default function ActionsPage() {
                   {/* Approve button */}
                   {selected.status === "pending" && (
                     <div className="flex justify-end pt-2">
-                      <Button
+                      <button
                         onClick={() => handleApprove(selected.id)}
                         disabled={approving}
+                        className="px-5 py-2 text-sm font-medium rounded-full transition-colors disabled:opacity-50"
+                        style={{ background: "#d6f24b", color: "#10130c" }}
                       >
                         {approving ? "Approving\u2026" : "Approve"}
-                      </Button>
+                      </button>
                     </div>
                   )}
                 </CardContent>
               </Card>
             ) : (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm" style={{ color: "#5a6052" }}>
                 Select an action to view details.
               </p>
             )}

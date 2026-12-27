@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
@@ -22,6 +21,14 @@ import {
 } from "recharts";
 
 const PIE_COLORS = ["#d6f24b", "#1f6b45", "#10130c", "#5a6052", "#a9af9e", "#e8e8e1", "#eab308", "#ef4444"];
+
+const tooltipStyle = {
+  background: "#10130c",
+  border: "none",
+  borderRadius: "12px",
+  color: "#eef0e8",
+  fontSize: "13px",
+};
 
 interface SimResult {
   campaign_id: string;
@@ -98,18 +105,24 @@ export default function SimulatorPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Data Simulator</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Generate synthetic creator data to test the outreach pipeline.</p>
+        <h1 className="text-2xl font-semibold tracking-tight" style={{ color: "#10130c" }}>
+          Data Simulator
+        </h1>
+        <p className="mt-1 text-sm" style={{ color: "#5a6052" }}>
+          Generate synthetic creator data to test the outreach pipeline.
+        </p>
       </div>
 
-      <Card>
+      <Card style={{ borderRadius: "16px", border: "1px solid #e8e8e1" }}>
         <CardHeader>
-          <CardTitle>Configuration</CardTitle>
+          <CardTitle className="text-base font-semibold" style={{ color: "#10130c" }}>
+            Configuration
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <label className="text-sm font-medium">Campaign ID</label>
+              <label className="text-sm font-medium" style={{ color: "#4d5247" }}>Campaign ID</label>
               <Input
                 value={config.campaign_id}
                 onChange={(e) =>
@@ -118,7 +131,7 @@ export default function SimulatorPage() {
               />
             </div>
             <div>
-              <label className="text-sm font-medium">
+              <label className="text-sm font-medium" style={{ color: "#4d5247" }}>
                 Number of Creators: {config.num_creators}
               </label>
               <Slider
@@ -133,7 +146,7 @@ export default function SimulatorPage() {
               />
             </div>
             <div>
-              <label className="text-sm font-medium">
+              <label className="text-sm font-medium" style={{ color: "#4d5247" }}>
                 Budget per Creator: ${config.budget_per_creator}
               </label>
               <Slider
@@ -150,7 +163,7 @@ export default function SimulatorPage() {
           </div>
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <label className="text-sm font-medium">Seed</label>
+              <label className="text-sm font-medium" style={{ color: "#4d5247" }}>Seed</label>
               <Input
                 type="number"
                 value={config.seed}
@@ -166,11 +179,11 @@ export default function SimulatorPage() {
                   setConfig({ ...config, temporal: v })
                 }
               />
-              <label className="text-sm font-medium">Temporal mode</label>
+              <label className="text-sm font-medium" style={{ color: "#4d5247" }}>Temporal mode</label>
             </div>
             {config.temporal && (
               <div>
-                <label className="text-sm font-medium">
+                <label className="text-sm font-medium" style={{ color: "#4d5247" }}>
                   Duration: {config.duration_days} days
                 </label>
                 <Slider
@@ -187,14 +200,14 @@ export default function SimulatorPage() {
             )}
           </div>
 
-          <Button
+          <button
             onClick={handleGenerate}
             disabled={running}
-            size="lg"
-            className="w-full font-semibold" style={{ background: "#d6f24b", color: "#10130c" }}
+            className="w-full py-3 text-sm font-semibold rounded-full transition-colors disabled:opacity-50"
+            style={{ background: "#d6f24b", color: "#10130c" }}
           >
             {running ? "Generating..." : "Generate Data"}
-          </Button>
+          </button>
 
           {error && (
             <p className="text-sm text-red-500">{error}</p>
@@ -206,70 +219,53 @@ export default function SimulatorPage() {
         <>
           {/* Summary stats */}
           <div className="grid grid-cols-4 gap-4">
-            <Card>
-              <CardContent className="pt-4 text-center">
-                <div className="text-2xl font-bold">
-                  {result.summary.num_creators}
-                </div>
-                <p className="text-sm text-muted-foreground">Creators</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="pt-4 text-center">
-                <div className="text-2xl font-bold">
-                  {result.summary.meetings_scheduled}
-                </div>
-                <p className="text-sm text-muted-foreground">Meetings</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="pt-4 text-center">
-                <div className="text-2xl font-bold">
-                  {result.summary.contracts_signed}
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  Contracts Signed
-                </p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="pt-4 text-center">
-                <div className="text-2xl font-bold">
-                  ${result.summary.total_agreed_spend.toLocaleString()}
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  Total Agreed Spend
-                </p>
-              </CardContent>
-            </Card>
+            {[
+              { label: "Creators", value: result.summary.num_creators },
+              { label: "Meetings", value: result.summary.meetings_scheduled },
+              { label: "Contracts Signed", value: result.summary.contracts_signed },
+              { label: "Total Agreed Spend", value: `$${result.summary.total_agreed_spend.toLocaleString()}` },
+            ].map((stat) => (
+              <Card key={stat.label} style={{ borderRadius: "16px", border: "1px solid #e8e8e1" }}>
+                <CardContent className="pt-4 text-center">
+                  <div className="text-2xl font-bold" style={{ color: "#10130c" }}>
+                    {stat.value}
+                  </div>
+                  <p className="text-sm" style={{ color: "#5a6052" }}>{stat.label}</p>
+                </CardContent>
+              </Card>
+            ))}
           </div>
 
           {/* Charts */}
           <div className="grid grid-cols-2 gap-6">
-            <Card>
+            <Card style={{ borderRadius: "16px", border: "1px solid #e8e8e1" }}>
               <CardHeader>
-                <CardTitle>Stage Distribution</CardTitle>
+                <CardTitle className="text-base font-semibold" style={{ color: "#10130c" }}>
+                  Stage Distribution
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={300}>
                   <BarChart data={stageData} layout="vertical">
-                    <XAxis type="number" />
+                    <XAxis type="number" tick={{ fontSize: 12, fill: "#5a6052" }} />
                     <YAxis
                       type="category"
                       dataKey="name"
                       width={160}
-                      fontSize={12}
+                      tick={{ fontSize: 12, fill: "#5a6052" }}
                     />
-                    <Tooltip contentStyle={{ background: "#10130c", border: "none", borderRadius: "8px", color: "#eef0e8", fontSize: "13px" }} />
-                    <Bar dataKey="count" fill="#d6f24b" radius={[0, 4, 4, 0]} />
+                    <Tooltip contentStyle={tooltipStyle} />
+                    <Bar dataKey="count" fill="#d6f24b" radius={[0, 6, 6, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>
             </Card>
 
-            <Card>
+            <Card style={{ borderRadius: "16px", border: "1px solid #e8e8e1" }}>
               <CardHeader>
-                <CardTitle>Reply Types</CardTitle>
+                <CardTitle className="text-base font-semibold" style={{ color: "#10130c" }}>
+                  Reply Types
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={300}>
@@ -289,16 +285,18 @@ export default function SimulatorPage() {
                         />
                       ))}
                     </Pie>
-                    <Tooltip contentStyle={{ background: "#10130c", border: "none", borderRadius: "8px", color: "#eef0e8", fontSize: "13px" }} />
+                    <Tooltip contentStyle={tooltipStyle} />
                     <Legend />
                   </PieChart>
                 </ResponsiveContainer>
               </CardContent>
             </Card>
 
-            <Card>
+            <Card style={{ borderRadius: "16px", border: "1px solid #e8e8e1" }}>
               <CardHeader>
-                <CardTitle>Negotiation Outcomes</CardTitle>
+                <CardTitle className="text-base font-semibold" style={{ color: "#10130c" }}>
+                  Negotiation Outcomes
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={250}>
@@ -318,45 +316,53 @@ export default function SimulatorPage() {
                         />
                       ))}
                     </Pie>
-                    <Tooltip contentStyle={{ background: "#10130c", border: "none", borderRadius: "8px", color: "#eef0e8", fontSize: "13px" }} />
+                    <Tooltip contentStyle={tooltipStyle} />
                     <Legend />
                   </PieChart>
                 </ResponsiveContainer>
               </CardContent>
             </Card>
 
-            <Card>
+            <Card style={{ borderRadius: "16px", border: "1px solid #e8e8e1" }}>
               <CardHeader>
-                <CardTitle>Eval Data Generated</CardTitle>
+                <CardTitle className="text-base font-semibold" style={{ color: "#10130c" }}>
+                  Eval Data Generated
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-2">
                   {Object.entries(result.eval_counts).map(([track, count]) => (
                     <div
                       key={track}
-                      className="flex items-center justify-between rounded-md border px-3 py-2 text-sm"
+                      className="flex items-center justify-between px-3 py-2 text-sm"
+                      style={{ borderRadius: "10px", border: "1px solid #e8e8e1" }}
                     >
-                      <span className="font-medium">
+                      <span className="font-medium" style={{ color: "#10130c" }}>
                         {track.replace(/_/g, " ")}
                       </span>
-                      <Badge variant="outline">{count} samples</Badge>
+                      <Badge variant="outline" style={{ borderColor: "#e8e8e1", color: "#5a6052" }}>
+                        {count} samples
+                      </Badge>
                     </div>
                   ))}
                   {result.daily_events_count > 0 && (
-                    <div className="flex items-center justify-between rounded-md border px-3 py-2 text-sm">
-                      <span className="font-medium">daily events</span>
-                      <Badge variant="outline">
+                    <div
+                      className="flex items-center justify-between px-3 py-2 text-sm"
+                      style={{ borderRadius: "10px", border: "1px solid #e8e8e1" }}
+                    >
+                      <span className="font-medium" style={{ color: "#10130c" }}>daily events</span>
+                      <Badge variant="outline" style={{ borderColor: "#e8e8e1", color: "#5a6052" }}>
                         {result.daily_events_count} events
                       </Badge>
                     </div>
                   )}
                 </div>
                 {result.summary.temporal && (
-                  <div className="mt-4 text-sm text-muted-foreground">
+                  <div className="mt-4 text-sm" style={{ color: "#5a6052" }}>
                     <p>
                       Duration: {result.summary.temporal.duration_days} days |
                       Active days: {result.summary.temporal.active_days} |
-                      Peak: {result.summary.temporal.peak_day || "—"}
+                      Peak: {result.summary.temporal.peak_day || "\u2014"}
                     </p>
                   </div>
                 )}

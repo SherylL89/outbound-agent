@@ -52,8 +52,7 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Levedge Design System — Direction D
-   Dark sidebar, white body, lime accent, forest secondary */
+/* Levedge 2.1 Design — Light theme */
 :root {
   --background: #ffffff;
   --foreground: #10130c;
@@ -87,16 +86,16 @@
   --chart-4: #5a6052;
   --chart-5: #e8e8e1;
 
-  --radius: 0.625rem;
+  --radius: 0.75rem;
 
-  /* Sidebar: dark */
-  --sidebar: #10130c;
-  --sidebar-foreground: #eef0e8;
+  /* Sidebar: light cream */
+  --sidebar: #f5f5f1;
+  --sidebar-foreground: #10130c;
   --sidebar-primary: #d6f24b;
   --sidebar-primary-foreground: #10130c;
-  --sidebar-accent: #181c13;
-  --sidebar-accent-foreground: #eef0e8;
-  --sidebar-border: rgba(238, 240, 232, 0.14);
+  --sidebar-accent: #ffffff;
+  --sidebar-accent-foreground: #10130c;
+  --sidebar-border: #e8e8e1;
   --sidebar-ring: #d6f24b;
 }
 

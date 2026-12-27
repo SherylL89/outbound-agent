@@ -57,8 +57,12 @@ export default function CreatorsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Creators</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Search, filter, and manage your creator pipeline.</p>
+        <h1 className="text-2xl font-semibold tracking-tight" style={{ color: "#10130c" }}>
+          Creators
+        </h1>
+        <p className="mt-1 text-sm" style={{ color: "#5a6052" }}>
+          Search, filter, and manage your creator pipeline.
+        </p>
       </div>
 
       <div className="flex items-center gap-4">
@@ -98,62 +102,64 @@ export default function CreatorsPage() {
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm" style={{ color: "#5a6052" }}>
           No creators found. Adjust your filters or run a simulation to generate
           data.
         </p>
       ) : (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Email</TableHead>
-              <TableHead>Stage</TableHead>
-              <TableHead className="text-right">Sent Count</TableHead>
-              <TableHead>Last Sent</TableHead>
-              <TableHead>Next Due</TableHead>
-              <TableHead>Next Action</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {filtered.map((creator: Creator) => (
-              <TableRow key={creator.id}>
-                <TableCell className="font-medium">
-                  <Link
-                    href={`/creators/${creator.id}`}
-                    className="hover:underline"
-                    style={{ color: "#1f6b45" }}
-                  >
-                    {creator.name}
-                  </Link>
-                </TableCell>
-                <TableCell className="text-muted-foreground">
-                  {creator.email}
-                </TableCell>
-                <TableCell>
-                  <Badge
-                    variant="secondary"
-                    className={STAGE_COLORS[creator.stage] ?? ""}
-                  >
-                    {creator.stage.replace(/_/g, " ")}
-                  </Badge>
-                </TableCell>
-                <TableCell className="text-right">
-                  {creator.sent_count}
-                </TableCell>
-                <TableCell className="text-muted-foreground">
-                  {formatDate(creator.last_sent)}
-                </TableCell>
-                <TableCell className="text-muted-foreground">
-                  {formatDate(creator.next_due)}
-                </TableCell>
-                <TableCell className="text-muted-foreground">
-                  {creator.next_action}
-                </TableCell>
+        <div style={{ borderRadius: "16px", border: "1px solid #e8e8e1", overflow: "hidden" }}>
+          <Table>
+            <TableHeader>
+              <TableRow style={{ background: "#f5f5f1" }}>
+                <TableHead style={{ color: "#5a6052" }}>Name</TableHead>
+                <TableHead style={{ color: "#5a6052" }}>Email</TableHead>
+                <TableHead style={{ color: "#5a6052" }}>Stage</TableHead>
+                <TableHead className="text-right" style={{ color: "#5a6052" }}>Sent Count</TableHead>
+                <TableHead style={{ color: "#5a6052" }}>Last Sent</TableHead>
+                <TableHead style={{ color: "#5a6052" }}>Next Due</TableHead>
+                <TableHead style={{ color: "#5a6052" }}>Next Action</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {filtered.map((creator: Creator) => (
+                <TableRow key={creator.id}>
+                  <TableCell className="font-medium">
+                    <Link
+                      href={`/creators/${creator.id}`}
+                      className="hover:underline"
+                      style={{ color: "#1f6b45" }}
+                    >
+                      {creator.name}
+                    </Link>
+                  </TableCell>
+                  <TableCell style={{ color: "#5a6052" }}>
+                    {creator.email}
+                  </TableCell>
+                  <TableCell>
+                    <Badge
+                      variant="secondary"
+                      className={STAGE_COLORS[creator.stage] ?? ""}
+                    >
+                      {creator.stage.replace(/_/g, " ")}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-right" style={{ color: "#10130c" }}>
+                    {creator.sent_count}
+                  </TableCell>
+                  <TableCell style={{ color: "#5a6052" }}>
+                    {formatDate(creator.last_sent)}
+                  </TableCell>
+                  <TableCell style={{ color: "#5a6052" }}>
+                    {formatDate(creator.next_due)}
+                  </TableCell>
+                  <TableCell style={{ color: "#5a6052" }}>
+                    {creator.next_action}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
       )}
     </div>
   );
