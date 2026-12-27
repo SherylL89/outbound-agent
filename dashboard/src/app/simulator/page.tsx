@@ -191,7 +191,7 @@ export default function SimulatorPage() {
             onClick={handleGenerate}
             disabled={running}
             size="lg"
-            className="w-full bg-lime text-on-lime hover:bg-lime-hi font-semibold"
+            className="w-full font-semibold" style={{ background: "#d6f24b", color: "#10130c" }}
           >
             {running ? "Generating..." : "Generate Data"}
           </Button>

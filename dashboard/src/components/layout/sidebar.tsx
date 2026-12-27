@@ -11,7 +11,10 @@ function NavSection({ title, items }: { title: string; items: NavItem[] }) {
   const pathname = usePathname();
   return (
     <div className="mb-5">
-      <h3 className="mb-1.5 px-3 font-mono text-[11px] uppercase tracking-[0.08em] text-sidebar-foreground/40">
+      <h3
+        className="mb-1.5 px-3 font-mono text-[11px] uppercase tracking-[0.08em]"
+        style={{ color: "rgba(238,240,232,0.4)" }}
+      >
         {title}
       </h3>
       <nav className="space-y-0.5">
@@ -27,9 +30,14 @@ function NavSection({ title, items }: { title: string; items: NavItem[] }) {
               className={cn(
                 "flex items-center gap-2.5 rounded-lg px-3 py-2 text-[14px] font-medium transition-colors",
                 active
-                  ? "bg-lime text-on-lime"
-                  : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground",
+                  ? ""
+                  : "hover:bg-[#181c13]",
               )}
+              style={
+                active
+                  ? { background: "#d6f24b", color: "#10130c" }
+                  : { color: "rgba(238,240,232,0.7)" }
+              }
             >
               <item.icon className="h-4 w-4 shrink-0" />
               {item.label}
@@ -45,13 +53,25 @@ export function Sidebar() {
   const { theme, setTheme } = useTheme();
 
   return (
-    <aside className="flex h-screen w-[240px] shrink-0 flex-col bg-sidebar">
+    <aside
+      className="flex h-screen shrink-0 flex-col"
+      style={{ width: 240, background: "#10130c" }}
+    >
       {/* Brand */}
-      <div className="flex h-14 items-center gap-2 border-b border-sidebar-border px-4">
-        <div className="flex h-7 w-7 items-center justify-center rounded-md bg-lime">
-          <Zap className="h-4 w-4 text-on-lime" />
+      <div
+        className="flex h-14 items-center gap-2 px-4"
+        style={{ borderBottom: "1px solid rgba(238,240,232,0.14)" }}
+      >
+        <div
+          className="flex h-7 w-7 items-center justify-center rounded-md"
+          style={{ background: "#d6f24b" }}
+        >
+          <Zap className="h-4 w-4" style={{ color: "#10130c" }} />
         </div>
-        <span className="text-[16px] font-semibold tracking-[-0.02em] text-sidebar-foreground">
+        <span
+          className="text-[16px] font-semibold tracking-[-0.02em]"
+          style={{ color: "#eef0e8" }}
+        >
           Outreach Agent
         </span>
       </div>
@@ -63,9 +83,10 @@ export function Sidebar() {
       </div>
 
       {/* Footer */}
-      <div className="border-t border-sidebar-border p-3">
+      <div className="p-3" style={{ borderTop: "1px solid rgba(238,240,232,0.14)" }}>
         <button
-          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-[13px] text-sidebar-foreground/50 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground/80"
+          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-[13px] transition-colors hover:bg-[#181c13]"
+          style={{ color: "rgba(238,240,232,0.5)" }}
           onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
         >
           <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
