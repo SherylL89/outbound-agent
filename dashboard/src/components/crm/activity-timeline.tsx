@@ -35,7 +35,7 @@ function InlineButton({
   disabled,
 }: {
   label: string;
-  onClick: () => void;
+  onClick?: () => void;
   disabled?: boolean;
 }) {
   return (
@@ -49,6 +49,29 @@ function InlineButton({
   );
 }
 
+function useTimelineAction(path: string, onRefresh: () => void) {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit(endpoint: string, body?: object) {
+    setLoading(true);
+    setError(null);
+    try {
+      await apiFetch(`${path}/${endpoint}`, {
+        method: "POST",
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      onRefresh();
+    } catch (err) {
+      setError(err instanceof Error && err.message ? err.message : "Action failed");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return { loading, error, submit };
+}
+
 function EmailActions({
   action,
   onRefresh,
@@ -56,28 +79,14 @@ function EmailActions({
   action: Action;
   onRefresh: () => void;
 }) {
-  const [loading, setLoading] = useState(false);
+  const { loading, error, submit } = useTimelineAction(`/api/pilot/actions/${action.id}`, onRefresh);
 
   if (action.status !== "pending") return null;
 
-  async function approve() {
-    setLoading(true);
-    try {
-      await apiFetch(`/api/pilot/actions/${action.id}/approve`, {
-        method: "POST",
-        body: JSON.stringify({ actor: "dashboard" }),
-      });
-      onRefresh();
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  }
-
   return (
     <div className="flex flex-wrap gap-2 mt-2">
-      <InlineButton label="Approve" onClick={approve} disabled={loading} />
+      {error && <span role="alert" className="text-xs text-red-600">{error}</span>}
+      <InlineButton label="Approve" onClick={() => submit("approve", { actor: "dashboard" })} disabled={loading} />
     </div>
   );
 }
@@ -91,28 +100,14 @@ function NegotiationActions({
   negotiationId: string;
   onRefresh: () => void;
 }) {
-  const [loading, setLoading] = useState(false);
+  const { loading, error, submit: action } = useTimelineAction(`/api/negotiations/${negotiationId}`, onRefresh);
 
   // Only show actions on the latest round that's actionable
   if (!["quote_received", "revised_received", "counter_sent"].includes(round.state)) return null;
 
-  async function action(endpoint: string, body: object) {
-    setLoading(true);
-    try {
-      await apiFetch(`/api/negotiations/${negotiationId}/${endpoint}`, {
-        method: "POST",
-        body: JSON.stringify(body),
-      });
-      onRefresh();
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  }
-
   return (
     <div className="flex flex-wrap gap-2 mt-2">
+      {error && <span role="alert" className="text-xs text-red-600">{error}</span>}
       {(round.state === "quote_received" || round.state === "revised_received") && (
         <>
           <InlineButton
@@ -152,31 +147,22 @@ function MeetingActions({
   meeting: Meeting;
   onRefresh: () => void;
 }) {
-  const [loading, setLoading] = useState(false);
-
-  async function action(endpoint: string, body: object) {
-    setLoading(true);
-    try {
-      await apiFetch(`/api/meetings/${meeting.id}/${endpoint}`, {
-        method: "POST",
-        body: JSON.stringify(body),
-      });
-      onRefresh();
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  }
+  const { loading, error, submit: action } = useTimelineAction(`/api/meetings/${meeting.id}`, onRefresh);
 
   if (meeting.status === "proposed") {
+    const slots = meeting.slots ?? [];
     return (
       <div className="flex flex-wrap gap-2 mt-2">
-        <InlineButton
-          label="Confirm"
-          onClick={() => action("confirm", { slot: meeting.proposed_at })}
-          disabled={loading}
-        />
+        {error && <span role="alert" className="text-xs text-red-600">{error}</span>}
+        {slots.length === 0 && <InlineButton label="Confirm" disabled />}
+        {slots.map((slot) => (
+          <InlineButton
+            key={slot}
+            label={slots.length === 1 ? "Confirm" : `Confirm ${formatDate(slot)}`}
+            onClick={() => action("confirm", { slot })}
+            disabled={loading}
+          />
+        ))}
       </div>
     );
   }
@@ -184,6 +170,7 @@ function MeetingActions({
   if (meeting.status === "confirmed") {
     return (
       <div className="flex flex-wrap gap-2 mt-2">
+        {error && <span role="alert" className="text-xs text-red-600">{error}</span>}
         <InlineButton
           label="Complete"
           onClick={() =>
@@ -208,26 +195,12 @@ function ContractActions({
   contract: Contract;
   onRefresh: () => void;
 }) {
-  const [loading, setLoading] = useState(false);
-
-  async function action(endpoint: string, body?: object) {
-    setLoading(true);
-    try {
-      await apiFetch(`/api/contracts/${contract.id}/${endpoint}`, {
-        method: "POST",
-        body: body ? JSON.stringify(body) : undefined,
-      });
-      onRefresh();
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  }
+  const { loading, error, submit: action } = useTimelineAction(`/api/contracts/${contract.id}`, onRefresh);
 
   if (contract.status === "draft") {
     return (
       <div className="flex flex-wrap gap-2 mt-2">
+        {error && <span role="alert" className="text-xs text-red-600">{error}</span>}
         <InlineButton label="Send" onClick={() => action("send", { method: "email" })} disabled={loading} />
       </div>
     );
@@ -236,6 +209,7 @@ function ContractActions({
   if (contract.status === "sent" || contract.status === "viewed") {
     return (
       <div className="flex flex-wrap gap-2 mt-2">
+        {error && <span role="alert" className="text-xs text-red-600">{error}</span>}
         <InlineButton label="Nudge" onClick={() => action("nudge")} disabled={loading} />
       </div>
     );
@@ -244,6 +218,7 @@ function ContractActions({
   if (contract.status === "signed") {
     return (
       <div className="flex flex-wrap gap-2 mt-2">
+        {error && <span role="alert" className="text-xs text-red-600">{error}</span>}
         <InlineButton
           label="Verify"
           onClick={() => action("verify", { actor: "dashboard", evidence: "Verified via dashboard" })}

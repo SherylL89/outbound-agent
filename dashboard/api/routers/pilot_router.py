@@ -204,6 +204,7 @@ def create_creator(req: CreateCreatorRequest):
         "VALUES(?, ?, ?, ?, ?, ?)",
         (cid, req.name, req.email, req.batch, "outreach", "Send initial outreach email"),
     )
+    p.db.commit()
     return {"id": cid, "name": req.name, "email": req.email, "batch": req.batch, "stage": "outreach"}
 
 
@@ -228,7 +229,10 @@ def import_creators(req: ImportRequest):
 def assign_owner(creator_id: str, req: AssignOwnerRequest):
     p = get_pilot()
     owner = req.owner or None
-    p.db.execute("UPDATE creators SET owner=? WHERE id=?", (owner, creator_id))
+    cursor = p.db.execute("UPDATE creators SET owner=? WHERE id=?", (owner, creator_id))
+    p.db.commit()
+    if cursor.rowcount == 0:
+        raise HTTPException(status_code=404, detail="Creator not found")
     return {"id": creator_id, "owner": owner}
 
 
@@ -271,6 +275,7 @@ def add_note(creator_id: str, req: AddNoteRequest):
         "INSERT INTO milestones(creator, scope, name, status, evidence) VALUES(?, ?, ?, ?, ?)",
         (creator_id, req.scope, req.name, "noted", req.evidence),
     )
+    p.db.commit()
     return {"creator": creator_id, "scope": req.scope, "name": req.name}
 
 

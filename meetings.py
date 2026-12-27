@@ -170,7 +170,13 @@ class MeetingTracker:
             'SELECT * FROM meetings WHERE creator=? ORDER BY proposed_at DESC',
             (creator,)
         )
-        return [dict(r) for r in rows]
+        meetings = [dict(r) for r in rows]
+        for m in meetings:
+            slots = self.p.db.execute(
+                'SELECT slot FROM meeting_slots WHERE meeting=?', (m['id'],)
+            )
+            m['slots'] = [r['slot'] for r in slots]
+        return meetings
 
     def pending(self) -> list[dict]:
         """Get all meetings that need action (proposed or confirmed)."""

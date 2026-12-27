@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { LoadError } from "@/components/crm/load-error";
 import Link from "next/link";
 import { useCreators } from "@/lib/hooks/use-creators";
 import { apiFetch } from "@/lib/api";
@@ -56,40 +57,45 @@ function OwnerCell({
   onAssigned: () => void;
 }) {
   const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   async function assign(owner: string) {
     setSaving(true);
+    setFailed(false);
     try {
       await apiFetch(`/api/pilot/creators/${creator.id}/owner`, {
         method: "PATCH",
         body: JSON.stringify({ owner: owner === "unassigned" ? "" : owner }),
       });
       onAssigned();
-    } catch (err) {
-      console.error("Failed to assign owner:", err);
+    } catch {
+      setFailed(true);
     } finally {
       setSaving(false);
     }
   }
 
   return (
-    <Select
-      value={creator.owner ?? "unassigned"}
-      onValueChange={(v) => v && assign(v)}
-      disabled={saving}
-    >
-      <SelectTrigger className="w-[130px] data-[size=default]:h-9 text-xs">
-        <SelectValue>{creator.owner ?? "Unassigned"}</SelectValue>
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value="unassigned">Unassigned</SelectItem>
-        {owners.map((o) => (
-          <SelectItem key={o} value={o}>
-            {o}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <>
+      <Select
+        value={creator.owner ?? "unassigned"}
+        onValueChange={(v) => v && assign(v)}
+        disabled={saving}
+      >
+        <SelectTrigger className="w-[130px] data-[size=default]:h-9 text-xs">
+          <SelectValue>{creator.owner ?? "Unassigned"}</SelectValue>
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="unassigned">Unassigned</SelectItem>
+          {owners.map((o) => (
+            <SelectItem key={o} value={o}>
+              {o}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      {failed && <p role="alert" className="text-xs text-red-600">Failed to assign owner.</p>}
+    </>
   );
 }
 
@@ -98,15 +104,22 @@ export default function ContactsPage() {
   const [stage, setStage] = useState<string>("all");
   const [ownerFilter, setOwnerFilter] = useState("all");
 
-  const { data, isLoading, mutate } = useCreators(
+  const { data, isLoading, error, mutate } = useCreators(
     stage === "all" ? undefined : stage,
   );
+
+  const { data: allCreators, error: ownersError, mutate: reloadOwners } = useCreators();
+
+  function refreshContacts() {
+    mutate();
+    if (stage !== "all") reloadOwners();
+  }
 
   const creators: Creator[] = data ?? [];
 
   // Extract unique owners for filter + assignment dropdown
   const owners = [
-    ...new Set(creators.map((c) => c.owner).filter(Boolean)),
+    ...new Set((allCreators ?? []).map((c) => c.owner).filter(Boolean)),
   ] as string[];
 
   const filtered = creators.filter((c) => {
@@ -128,8 +141,8 @@ export default function ContactsPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <ImportCsvDialog onImported={() => mutate()} />
-          <AddCreatorDialog onCreated={() => mutate()} />
+          <ImportCsvDialog onImported={refreshContacts} />
+          <AddCreatorDialog onCreated={refreshContacts} />
         </div>
       </div>
 
@@ -162,7 +175,10 @@ export default function ContactsPage() {
         />
       </div>
 
-      {isLoading ? (
+      {stage !== "all" && ownersError && <LoadError resource="owners" retry={reloadOwners} />}
+      {error && <LoadError resource="contacts" retry={mutate} />}
+
+      {error && !data ? null : isLoading ? (
         <div className="space-y-3">
           {Array.from({ length: 8 }).map((_, i) => (
             <div key={i} className="flex flex-wrap items-center gap-3">
@@ -213,7 +229,7 @@ export default function ContactsPage() {
                     <OwnerCell
                       creator={creator}
                       owners={owners}
-                      onAssigned={() => mutate()}
+                      onAssigned={refreshContacts}
                     />
                   </TableCell>
                   <TableCell className="text-right">

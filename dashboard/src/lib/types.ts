@@ -92,6 +92,7 @@ export interface Meeting {
   creator: string;
   status: string;
   proposed_at: string;
+  slots?: string[];
   confirmed_slot: string | null;
   completed_at: string | null;
   outcome: string | null;

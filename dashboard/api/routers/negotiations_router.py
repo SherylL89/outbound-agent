@@ -54,7 +54,14 @@ def get_negotiation(negotiation_id: str):
 
 @router.get("/creator/{creator_id}")
 def get_for_creator(creator_id: str):
-    return get_negotiator().active_for_creator(creator_id)
+    neg = get_negotiator()
+    row = neg.p.db.execute(
+        "SELECT * FROM negotiations WHERE creator=? ORDER BY updated_at DESC LIMIT 1",
+        (creator_id,)
+    ).fetchone()
+    if row:
+        return neg.status(dict(row)["id"])
+    return None
 
 
 @router.post("")

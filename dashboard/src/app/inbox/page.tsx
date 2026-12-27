@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
+import { LoadError } from "@/components/crm/load-error";
 import Link from "next/link";
 import { useActions } from "@/lib/hooks/use-actions";
 import { useCreator, useCreators } from "@/lib/hooks/use-creators";
@@ -26,6 +27,7 @@ function CreatorContext({ creatorId }: { creatorId: string }) {
   };
 
   if (!creator) return null;
+  const stage = creator.workflow_stage ?? creator.stage;
 
   return (
     <div className="rounded-xl border bg-muted p-5 mb-5 space-y-2">
@@ -38,9 +40,9 @@ function CreatorContext({ creatorId }: { creatorId: string }) {
         </Link>
         <Badge
           variant="secondary"
-          className={`text-xs ${WORKFLOW_STAGE_COLORS[creator.stage] ?? ""}`}
+          className={`text-xs ${WORKFLOW_STAGE_COLORS[stage] ?? ""}`}
         >
-          {WORKFLOW_STAGE_LABELS[creator.stage] ?? creator.stage.replace(/_/g, " ")}
+          {WORKFLOW_STAGE_LABELS[stage] ?? stage.replace(/_/g, " ")}
         </Badge>
       </div>
       <p className="text-xs text-muted-foreground">{creator.email}</p>
@@ -58,8 +60,9 @@ export default function InboxPage() {
   const [ownerFilter, setOwnerFilter] = useState("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [approving, setApproving] = useState(false);
+  const [failedApproval, setFailedApproval] = useState<string | null>(null);
 
-  const { data, isLoading, mutate } = useActions(
+  const { data, isLoading, error, mutate } = useActions(
     filter === "all" ? undefined : filter,
   );
 
@@ -106,14 +109,15 @@ export default function InboxPage() {
 
   async function handleApprove(actionId: string) {
     setApproving(true);
+    setFailedApproval(null);
     try {
       await apiFetch(`/api/pilot/actions/${actionId}/approve`, {
         method: "POST",
         body: JSON.stringify({ actor: "dashboard" }),
       });
       await mutate();
-    } catch (err) {
-      console.error("Failed to approve action:", err);
+    } catch {
+      setFailedApproval(actionId);
     } finally {
       setApproving(false);
     }
@@ -150,7 +154,9 @@ export default function InboxPage() {
       </div>
 
       {/* Split view */}
-      {isLoading ? (
+      {error && <LoadError resource="actions" retry={mutate} />}
+
+      {error && !data ? null : isLoading ? (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="col-span-1 space-y-3">
             {Array.from({ length: 6 }).map((_, i) => (
@@ -295,7 +301,10 @@ export default function InboxPage() {
 
                     {/* Approve button */}
                     {selected.status === "pending" && (
-                      <div className="flex justify-end pt-2">
+                      <div className="flex items-center justify-end gap-2 pt-2">
+                        {failedApproval === selected.id && (
+                          <span role="alert" className="text-xs text-red-600">Failed to approve action.</span>
+                        )}
                         <button
                           onClick={() => handleApprove(selected.id)}
                           disabled={approving}

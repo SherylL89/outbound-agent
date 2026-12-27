@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCreator } from "@/lib/hooks/use-creators";
-import { CRM_STAGE_COLORS, CRM_STAGE_LABELS } from "@/lib/constants";
+import { WORKFLOW_STAGE_COLORS, WORKFLOW_STAGE_LABELS } from "@/lib/constants";
 import {
   Sheet,
   SheetContent,
@@ -38,6 +38,8 @@ export function CreatorSheet({
     isLoading: boolean;
   };
 
+  const stage = creator?.workflow_stage ?? creator?.stage ?? "";
+
   return (
     <Sheet open={open} onOpenChange={(o) => !o && onClose()}>
       <SheetContent className="w-[400px] overflow-y-auto">
@@ -63,8 +65,8 @@ export function CreatorSheet({
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Stage</span>
-                <Badge className={CRM_STAGE_COLORS[creator.stage] ?? ""}>
-                  {CRM_STAGE_LABELS[creator.stage] ?? creator.stage}
+                <Badge className={WORKFLOW_STAGE_COLORS[stage] ?? ""}>
+                  {WORKFLOW_STAGE_LABELS[stage] ?? stage.replace(/_/g, " ")}
                 </Badge>
               </div>
               <div className="flex justify-between">

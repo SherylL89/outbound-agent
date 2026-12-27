@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadError } from "@/components/crm/load-error";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCreator } from "@/lib/hooks/use-creators";
@@ -33,9 +34,10 @@ export default function ContactDetailPage() {
   const params = useParams();
   const id = params.id as string;
 
-  const { data: creator, isLoading: creatorLoading, mutate: mutateCreator } = useCreator(id) as {
+  const { data: creator, isLoading: creatorLoading, error, mutate: mutateCreator } = useCreator(id) as {
     data: EnrichedCreator | undefined;
     isLoading: boolean;
+    error?: Error;
     mutate: () => void;
   };
   const { data: negotiation, isLoading: negLoading, mutate: mutateNeg } = useNegotiationForCreator(id) as any;
@@ -55,9 +57,8 @@ export default function ContactDetailPage() {
 
   const isLoading = creatorLoading || negLoading || meetLoading || contLoading;
 
-  // Compute the workflow stage using all available data
   const workflowStage = creator
-    ? computeStage(creator, negotiation ?? null, meetings ?? [], contracts ?? [])
+    ? creator.workflow_stage ?? computeStage(creator, negotiation ?? null, meetings ?? [], contracts ?? [])
     : null;
 
   const hasActiveNegotiation = !!negotiation && negotiation.status !== "closed";
@@ -86,13 +87,17 @@ export default function ContactDetailPage() {
     );
   }
 
-  if (!creator) {
+  if (error || !creator) {
     return (
       <div className="space-y-4">
         <Link href="/contacts" className="text-sm text-muted-foreground hover:underline">
           &larr; Contacts
         </Link>
-        <p className="text-sm text-muted-foreground">Contact not found.</p>
+        {error ? (
+          <LoadError resource="contact" retry={mutateCreator} />
+        ) : (
+          <p className="text-sm text-muted-foreground">Contact not found.</p>
+        )}
       </div>
     );
   }
