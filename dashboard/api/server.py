@@ -37,7 +37,11 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:3000",
-        os.environ.get("FRONTEND_URL", ""),
+        *(
+            [f"https://{h}"]
+            if (h := os.environ.get("FRONTEND_URL"))
+            else []
+        ),
     ],
     allow_credentials=True,
     allow_methods=["*"],

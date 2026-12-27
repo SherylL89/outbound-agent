@@ -23,7 +23,7 @@ services:
         fromService:
           name: creator-outreach-dashboard
           type: web
-          property: url
+          property: host
       - key: PYTHON_VERSION
         value: "3.11"
 
@@ -39,6 +39,6 @@ services:
         fromService:
           name: creator-outreach-api
           type: web
-          property: url
+          property: host
       - key: NODE_VERSION
         value: "20"
