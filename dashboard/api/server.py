@@ -35,16 +35,16 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Creator Outreach Dashboard API", lifespan=lifespan)
 
+_frontend_origins = [
+    "http://localhost:3000",
+    "https://creator-outreach-dashboard.onrender.com",
+]
+if h := os.environ.get("FRONTEND_URL"):
+    _frontend_origins.append(f"https://{h}" if not h.startswith("http") else h)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000",
-        *(
-            [f"https://{h}"]
-            if (h := os.environ.get("FRONTEND_URL"))
-            else []
-        ),
-    ],
+    allow_origins=_frontend_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

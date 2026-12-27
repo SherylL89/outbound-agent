@@ -1,7 +1,7 @@
-// Client fetches go through the Next.js rewrite proxy (/api/* → backend),
-// so BASE should be empty on the client. NEXT_PUBLIC_API_URL is only used
-// by next.config.ts to configure the rewrite destination.
-const BASE = "";
+// In production, call the API directly (NEXT_PUBLIC_API_URL is the bare hostname).
+// Locally, use empty BASE so requests go to /api/* on the dev server.
+const raw = process.env.NEXT_PUBLIC_API_URL || "";
+const BASE = raw ? (raw.startsWith("http") ? raw : `https://${raw}`) : "";
 
 export class ApiError extends Error {
   constructor(
