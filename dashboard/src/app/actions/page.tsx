@@ -102,11 +102,11 @@ export default function ActionsPage() {
             {actions.map((action) => (
               <Card
                 key={action.id}
-                className={`cursor-pointer transition-colors hover:ring-2 hover:ring-[#d6f24b]/50 ${
-                  action.id === selectedId
-                    ? "ring-2 ring-[#d6f24b]/50 bg-muted/30"
-                    : ""
-                }`}
+                className="cursor-pointer transition-colors"
+                style={action.id === selectedId
+                  ? { boxShadow: "0 0 0 2px rgba(214,242,75,0.5)", background: "var(--muted)" }
+                  : undefined
+                }
                 onClick={() => setSelectedId(action.id)}
               >
                 <CardContent className="p-3 space-y-1">
@@ -152,7 +152,8 @@ export default function ActionsPage() {
                       <p className="font-medium">
                         <Link
                           href={`/creators/${selected.creator}`}
-                          className="text-[#1f6b45] hover:underline"
+                          className="hover:underline"
+                          style={{ color: "#1f6b45" }}
                         >
                           {selected.creator}
                         </Link>

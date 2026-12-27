@@ -12,8 +12,8 @@ function NavSection({ title, items }: { title: string; items: NavItem[] }) {
   return (
     <div className="mb-5">
       <h3
-        className="mb-1.5 px-3 font-mono text-[11px] uppercase tracking-[0.08em]"
-        style={{ color: "rgba(238,240,232,0.4)" }}
+        className="mb-1.5 px-3 font-mono uppercase"
+        style={{ color: "rgba(238,240,232,0.4)", fontSize: "11px", letterSpacing: "0.08em" }}
       >
         {title}
       </h3>
@@ -28,10 +28,10 @@ function NavSection({ title, items }: { title: string; items: NavItem[] }) {
               key={item.href}
               href={item.href}
               className={cn(
-                "flex items-center gap-2.5 rounded-lg px-3 py-2 text-[14px] font-medium transition-colors",
+                "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                 active
                   ? ""
-                  : "hover:bg-[#181c13]",
+                  : "hover:bg-zinc-900",
               )}
               style={
                 active
@@ -69,7 +69,7 @@ export function Sidebar() {
           <Zap className="h-4 w-4" style={{ color: "#10130c" }} />
         </div>
         <span
-          className="text-[16px] font-semibold tracking-[-0.02em]"
+          className="text-base font-semibold tracking-tight"
           style={{ color: "#eef0e8" }}
         >
           Outreach Agent
@@ -85,7 +85,7 @@ export function Sidebar() {
       {/* Footer */}
       <div className="p-3" style={{ borderTop: "1px solid rgba(238,240,232,0.14)" }}>
         <button
-          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-[13px] transition-colors hover:bg-[#181c13]"
+          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs transition-colors hover:bg-zinc-900"
           style={{ color: "rgba(238,240,232,0.5)" }}
           onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
         >

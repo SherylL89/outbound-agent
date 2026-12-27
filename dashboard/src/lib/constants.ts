@@ -35,7 +35,7 @@ export const MONITORING_NAV: NavItem[] = [
 ];
 
 export const STAGE_COLORS: Record<string, string> = {
-  outreach: "bg-[#d6f24b]/20 text-[#10130c] dark:bg-[#d6f24b]/15 dark:text-[#d6f24b]",
+  outreach: "bg-yellow-100 text-yellow-900 dark:bg-yellow-900/30 dark:text-yellow-400",
   reply_received: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400",
   review_needed: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400",
   closed: "bg-muted text-muted-foreground",

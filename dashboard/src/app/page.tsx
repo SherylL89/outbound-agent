@@ -40,13 +40,13 @@ function StatCard({
   accent?: boolean;
 }) {
   const content = (
-    <Card className={href ? "transition-all hover:ring-2 hover:ring-[#d6f24b]/50" : ""}>
+    <Card className="transition-all" style={href ? { cursor: "pointer" } : undefined}>
       <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <CardTitle className="text-[13px] font-medium text-muted-foreground">
+        <CardTitle className="text-xs font-medium text-muted-foreground">
           {title}
         </CardTitle>
-        <div className={accent ? "rounded-md bg-[#d6f24b]/10 p-1.5" : "p-1.5"}>
-          <Icon className={`h-4 w-4 ${accent ? "text-[#1f6b45]" : "text-muted-foreground"}`} />
+        <div className="rounded-md p-1.5" style={accent ? { background: "rgba(214,242,75,0.1)" } : undefined}>
+          <Icon className="h-4 w-4" style={accent ? { color: "#1f6b45" } : { color: "var(--muted-foreground)" }} />
         </div>
       </CardHeader>
       <CardContent>
@@ -131,7 +131,7 @@ export default function OverviewPage() {
               <div className="flex h-[200px] items-center justify-center">
                 <p className="text-sm text-muted-foreground">
                   No creators yet. Use the{" "}
-                  <Link href="/simulator" className="font-medium text-[#1f6b45] underline underline-offset-2">
+                  <Link href="/simulator" className="font-medium underline underline-offset-2" style={{ color: "#1f6b45" }}>
                     Simulator
                   </Link>{" "}
                   to generate data.
@@ -224,7 +224,8 @@ export default function OverviewPage() {
                       <td className="py-3 font-medium">
                         <Link
                           href={`/creators/${a.creator}`}
-                          className="text-[#1f6b45] hover:underline"
+                          className="hover:underline"
+                          style={{ color: "#1f6b45" }}
                         >
                           {a.creator}
                         </Link>
