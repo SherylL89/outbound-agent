@@ -1,12 +1,14 @@
 "use client";
 
+import { useState } from "react";
 import useSWR from "swr";
 import { fetcher } from "@/lib/api";
 import type { Summary } from "@/lib/types";
 import { usePipeline } from "@/lib/hooks/use-pipeline";
 import { PipelineBoard } from "@/components/crm/pipeline-board";
+import { OwnerFilter } from "@/components/crm/owner-filter";
 import { Card, CardContent } from "@/components/ui/card";
-import { Users, Inbox, HandshakeIcon, FileText } from "lucide-react";
+import { Users, Inbox, TrendingUp, Briefcase } from "lucide-react";
 import Link from "next/link";
 
 function StatCard({
@@ -40,45 +42,55 @@ function StatCard({
 }
 
 export default function PipelinePage() {
-  const { cards, isLoading } = usePipeline();
+  const [ownerFilter, setOwnerFilter] = useState("all");
+  const { cards, metrics, owners, isLoading } = usePipeline();
   const { data: summary } = useSWR<Summary>("/api/pilot/summary", fetcher, {
     refreshInterval: 10000,
   });
 
   const pendingCount = summary?.pending_decisions.length ?? 0;
+  const filteredCards =
+    ownerFilter === "all"
+      ? cards
+      : cards.filter((c) => c.owner === ownerFilter);
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Pipeline</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Track creators through your outreach pipeline.
-        </p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Pipeline</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Track contacts through your outreach workflow.
+          </p>
+        </div>
+        <OwnerFilter owners={owners} value={ownerFilter} onChange={setOwnerFilter} />
       </div>
 
-      {/* Stat row */}
+      {/* Funnel metrics */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard
-          title="Total Creators"
-          value={cards.length}
+          title="Total Contacts"
+          value={filteredCards.length}
           icon={Users}
           href="/contacts"
         />
         <StatCard
-          title="Pending Decisions"
+          title="Response Rate"
+          value={`${metrics.responseRate}%`}
+          icon={TrendingUp}
+        />
+        <StatCard
+          title="Active Deals"
+          value={filteredCards.filter((c) =>
+            ["negotiating", "meeting", "contracting"].includes(c.stage),
+          ).length}
+          icon={Briefcase}
+        />
+        <StatCard
+          title="Pending Approvals"
           value={pendingCount}
           icon={Inbox}
           href="/inbox"
-        />
-        <StatCard
-          title="Negotiating"
-          value={cards.filter((c) => c.stage === "negotiating").length}
-          icon={HandshakeIcon}
-        />
-        <StatCard
-          title="Contracts Pending"
-          value={cards.filter((c) => c.stage === "contract_pending").length}
-          icon={FileText}
         />
       </div>
 
@@ -87,7 +99,7 @@ export default function PipelinePage() {
         <Card className="rounded-2xl">
           <CardContent className="py-10 text-center">
             <p className="text-sm text-muted-foreground">
-              No creators yet. Use the{" "}
+              No contacts yet. Use the{" "}
               <Link
                 href="/simulator"
                 className="font-medium text-forest underline underline-offset-2"
@@ -99,14 +111,14 @@ export default function PipelinePage() {
                 href="/contacts"
                 className="font-medium text-forest underline underline-offset-2"
               >
-                add creators
+                add contacts
               </Link>{" "}
               manually.
             </p>
           </CardContent>
         </Card>
       ) : (
-        <PipelineBoard cards={cards} isLoading={isLoading} />
+        <PipelineBoard cards={filteredCards} isLoading={isLoading} />
       )}
     </div>
   );

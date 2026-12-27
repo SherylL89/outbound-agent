@@ -1,15 +1,16 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useActions } from "@/lib/hooks/use-actions";
-import { useCreator } from "@/lib/hooks/use-creators";
+import { useCreator, useCreators } from "@/lib/hooks/use-creators";
 import { apiFetch } from "@/lib/api";
-import { STATUS_COLORS, CRM_STAGE_COLORS, CRM_STAGE_LABELS } from "@/lib/constants";
+import { STATUS_COLORS, WORKFLOW_STAGE_COLORS, WORKFLOW_STAGE_LABELS } from "@/lib/constants";
 import type { Action, Creator } from "@/lib/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { OwnerFilter } from "@/components/crm/owner-filter";
 
 const FILTERS = ["pending", "all", "approved", "sent"] as const;
 type Filter = (typeof FILTERS)[number];
@@ -37,14 +38,15 @@ function CreatorContext({ creatorId }: { creatorId: string }) {
         </Link>
         <Badge
           variant="secondary"
-          className={`text-[10px] ${CRM_STAGE_COLORS[creator.stage] ?? ""}`}
+          className={`text-[10px] ${WORKFLOW_STAGE_COLORS[creator.stage] ?? ""}`}
         >
-          {CRM_STAGE_LABELS[creator.stage] ?? creator.stage.replace(/_/g, " ")}
+          {WORKFLOW_STAGE_LABELS[creator.stage] ?? creator.stage.replace(/_/g, " ")}
         </Badge>
       </div>
       <p className="text-xs text-muted-foreground">{creator.email}</p>
       <div className="flex items-center gap-4 text-xs text-muted-foreground">
         <span>{creator.sent_count} emails sent</span>
+        {creator.owner && <span>Owner: {creator.owner}</span>}
         <span>Next: {creator.next_action}</span>
       </div>
     </div>
@@ -53,6 +55,7 @@ function CreatorContext({ creatorId }: { creatorId: string }) {
 
 export default function InboxPage() {
   const [filter, setFilter] = useState<Filter>("pending");
+  const [ownerFilter, setOwnerFilter] = useState("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [approving, setApproving] = useState(false);
 
@@ -60,7 +63,34 @@ export default function InboxPage() {
     filter === "all" ? undefined : filter,
   );
 
-  const actions: Action[] = data ?? [];
+  // Fetch all creators to build owner map for filtering
+  const { data: allCreators } = useCreators();
+  const creatorMap = useMemo(() => {
+    const map = new Map<string, Creator>();
+    if (allCreators) {
+      for (const c of allCreators) {
+        map.set(c.id, c);
+      }
+    }
+    return map;
+  }, [allCreators]);
+
+  const owners = useMemo(
+    () =>
+      [...new Set((allCreators ?? []).map((c) => c.owner).filter(Boolean))] as string[],
+    [allCreators],
+  );
+
+  const allActions: Action[] = data ?? [];
+
+  // Filter by owner (match action.creator → creator.owner)
+  const actions = useMemo(() => {
+    if (ownerFilter === "all") return allActions;
+    return allActions.filter((a) => {
+      const creator = creatorMap.get(a.creator);
+      return creator?.owner === ownerFilter;
+    });
+  }, [allActions, ownerFilter, creatorMap]);
 
   useEffect(() => {
     if (actions.length === 0) {
@@ -99,25 +129,32 @@ export default function InboxPage() {
       </div>
 
       {/* Filter bar */}
-      <div className="flex items-center gap-2">
-        {FILTERS.map((f) => (
-          <button
-            key={f}
-            onClick={() => setFilter(f)}
-            className="rounded-full px-4 py-1.5 text-sm font-medium transition-colors"
-            style={
-              filter === f
-                ? { background: "var(--lime)", color: "var(--on-lime)" }
-                : {
-                    background: "var(--muted)",
-                    color: "var(--muted-foreground)",
-                    border: "1px solid var(--border)",
-                  }
-            }
-          >
-            {f.charAt(0).toUpperCase() + f.slice(1)}
-          </button>
-        ))}
+      <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2">
+          {FILTERS.map((f) => (
+            <button
+              key={f}
+              onClick={() => setFilter(f)}
+              className="rounded-full px-4 py-1.5 text-sm font-medium transition-colors"
+              style={
+                filter === f
+                  ? { background: "var(--lime)", color: "var(--on-lime)" }
+                  : {
+                      background: "var(--muted)",
+                      color: "var(--muted-foreground)",
+                      border: "1px solid var(--border)",
+                    }
+              }
+            >
+              {f.charAt(0).toUpperCase() + f.slice(1)}
+            </button>
+          ))}
+        </div>
+        <OwnerFilter
+          owners={owners}
+          value={ownerFilter}
+          onChange={setOwnerFilter}
+        />
       </div>
 
       {/* Split view */}
@@ -134,7 +171,8 @@ export default function InboxPage() {
         </div>
       ) : actions.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          No {filter === "all" ? "" : filter + " "}actions found.
+          No {filter === "all" ? "" : filter + " "}actions found
+          {ownerFilter !== "all" ? ` for ${ownerFilter}` : ""}.
         </p>
       ) : (
         <div className="grid grid-cols-3 gap-6">
@@ -196,7 +234,7 @@ export default function InboxPage() {
                   <CardContent className="space-y-4">
                     <div className="grid grid-cols-2 gap-4 text-sm">
                       <div>
-                        <span className="text-muted-foreground">Creator</span>
+                        <span className="text-muted-foreground">Contact</span>
                         <p className="font-medium">
                           <Link
                             href={`/contacts/${selected.creator}`}

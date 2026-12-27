@@ -3,8 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useCreators } from "@/lib/hooks/use-creators";
+import { apiFetch } from "@/lib/api";
 import type { Creator } from "@/lib/types";
-import { CRM_STAGE_COLORS, CRM_STAGE_LABELS } from "@/lib/constants";
+import {
+  WORKFLOW_STAGES,
+  WORKFLOW_STAGE_COLORS,
+  WORKFLOW_STAGE_LABELS,
+} from "@/lib/constants";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import {
@@ -24,30 +29,79 @@ import {
 } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AddCreatorDialog } from "@/components/crm/add-creator-dialog";
-
-const STAGES = [
-  "outreach",
-  "reply_received",
-  "review_needed",
-  "closed",
-  "sequence_complete_no_reply",
-  "paused_ooo",
-] as const;
+import { ImportCsvDialog } from "@/components/crm/import-csv-dialog";
+import { OwnerFilter } from "@/components/crm/owner-filter";
 
 function formatDate(value: string | null): string {
   if (!value) return "\u2014";
   return new Date(value).toLocaleDateString();
 }
 
+function OwnerCell({
+  creator,
+  owners,
+  onAssigned,
+}: {
+  creator: Creator;
+  owners: string[];
+  onAssigned: () => void;
+}) {
+  const [saving, setSaving] = useState(false);
+
+  async function assign(owner: string) {
+    setSaving(true);
+    try {
+      await apiFetch(`/api/pilot/creators/${creator.id}/owner`, {
+        method: "PATCH",
+        body: JSON.stringify({ owner }),
+      });
+      onAssigned();
+    } catch (err) {
+      console.error("Failed to assign owner:", err);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <Select
+      value={creator.owner ?? "unassigned"}
+      onValueChange={(v) => v && assign(v)}
+      disabled={saving}
+    >
+      <SelectTrigger className="h-7 w-[130px] text-xs">
+        <SelectValue placeholder="Assign..." />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="unassigned">Unassigned</SelectItem>
+        {owners.map((o) => (
+          <SelectItem key={o} value={o}>
+            {o}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
 export default function ContactsPage() {
   const [search, setSearch] = useState("");
   const [stage, setStage] = useState<string>("all");
+  const [ownerFilter, setOwnerFilter] = useState("all");
 
   const { data, isLoading, mutate } = useCreators(
     stage === "all" ? undefined : stage,
   );
 
-  const filtered = (data ?? []).filter((c: Creator) => {
+  const creators: Creator[] = data ?? [];
+
+  // Extract unique owners for filter + assignment dropdown
+  const owners = [
+    ...new Set(creators.map((c) => c.owner).filter(Boolean)),
+  ] as string[];
+
+  const filtered = creators.filter((c) => {
+    if (ownerFilter !== "all" && c.owner !== ownerFilter) return false;
     if (!search) return true;
     const q = search.toLowerCase();
     return (
@@ -61,10 +115,13 @@ export default function ContactsPage() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Contacts</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Manage your creator contacts and track their progress.
+            Manage your contacts and track their outreach progress.
           </p>
         </div>
-        <AddCreatorDialog onCreated={() => mutate()} />
+        <div className="flex items-center gap-2">
+          <ImportCsvDialog onImported={() => mutate()} />
+          <AddCreatorDialog onCreated={() => mutate()} />
+        </div>
       </div>
 
       <div className="flex items-center gap-4">
@@ -80,13 +137,18 @@ export default function ContactsPage() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All stages</SelectItem>
-            {STAGES.map((s) => (
+            {WORKFLOW_STAGES.map((s) => (
               <SelectItem key={s} value={s}>
-                {CRM_STAGE_LABELS[s] ?? s.replace(/_/g, " ")}
+                {WORKFLOW_STAGE_LABELS[s] ?? s.replace(/_/g, " ")}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
+        <OwnerFilter
+          owners={owners}
+          value={ownerFilter}
+          onChange={setOwnerFilter}
+        />
       </div>
 
       {isLoading ? (
@@ -103,7 +165,7 @@ export default function ContactsPage() {
         </div>
       ) : filtered.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          No contacts found. Add creators or run a simulation to generate data.
+          No contacts found. Import a CSV or add contacts to get started.
         </p>
       ) : (
         <div className="rounded-2xl border overflow-hidden">
@@ -113,6 +175,7 @@ export default function ContactsPage() {
                 <TableHead>Name</TableHead>
                 <TableHead>Email</TableHead>
                 <TableHead>Stage</TableHead>
+                <TableHead>Owner</TableHead>
                 <TableHead className="text-right">Emails Sent</TableHead>
                 <TableHead>Last Sent</TableHead>
                 <TableHead>Next Action</TableHead>
@@ -135,11 +198,18 @@ export default function ContactsPage() {
                   <TableCell>
                     <Badge
                       variant="secondary"
-                      className={CRM_STAGE_COLORS[creator.stage] ?? ""}
+                      className={WORKFLOW_STAGE_COLORS[creator.stage] ?? ""}
                     >
-                      {CRM_STAGE_LABELS[creator.stage] ??
+                      {WORKFLOW_STAGE_LABELS[creator.stage] ??
                         creator.stage.replace(/_/g, " ")}
                     </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <OwnerCell
+                      creator={creator}
+                      owners={owners}
+                      onAssigned={() => mutate()}
+                    />
                   </TableCell>
                   <TableCell className="text-right">
                     {creator.sent_count}

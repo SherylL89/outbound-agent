@@ -28,55 +28,60 @@ export const DEV_TOOLS_NAV: NavItem[] = [
   { label: "Deploy", href: "/deploy", icon: Settings },
 ];
 
-// CRM pipeline stages in order
-export const CRM_STAGES = [
-  "outreach",
-  "reply_received",
-  "review_needed",
+// Workflow stages in order
+export const WORKFLOW_STAGES = [
+  "sourced",
+  "outreach_sent",
+  "replied",
   "negotiating",
-  "meeting_scheduled",
-  "contract_pending",
+  "meeting",
+  "contracting",
   "closed_won",
   "closed_lost",
 ] as const;
 
-export type CrmStage = (typeof CRM_STAGES)[number];
+export type WorkflowStage = (typeof WORKFLOW_STAGES)[number];
 
-export const CRM_STAGE_LABELS: Record<string, string> = {
-  outreach: "Outreach",
-  reply_received: "Reply Received",
-  review_needed: "Review Needed",
+export const WORKFLOW_STAGE_LABELS: Record<string, string> = {
+  sourced: "Sourced",
+  outreach_sent: "Outreach Sent",
+  replied: "Replied",
   negotiating: "Negotiating",
-  meeting_scheduled: "Meeting Scheduled",
-  contract_pending: "Contract Pending",
+  meeting: "Meeting",
+  contracting: "Contracting",
   closed_won: "Closed Won",
   closed_lost: "Closed Lost",
 };
 
-export const CRM_STAGE_COLORS: Record<string, string> = {
-  outreach: "bg-blue-100 text-blue-800",
-  reply_received: "bg-emerald-100 text-emerald-800",
-  review_needed: "bg-amber-100 text-amber-800",
+export const WORKFLOW_STAGE_COLORS: Record<string, string> = {
+  sourced: "bg-slate-100 text-slate-700",
+  outreach_sent: "bg-blue-100 text-blue-800",
+  replied: "bg-emerald-100 text-emerald-800",
   negotiating: "bg-purple-100 text-purple-800",
-  meeting_scheduled: "bg-indigo-100 text-indigo-800",
-  contract_pending: "bg-orange-100 text-orange-800",
+  meeting: "bg-indigo-100 text-indigo-800",
+  contracting: "bg-orange-100 text-orange-800",
   closed_won: "bg-lime-100 text-lime-800",
   closed_lost: "bg-gray-100 text-gray-600",
 };
 
-export const CRM_STAGE_DOT_COLORS: Record<string, string> = {
-  outreach: "bg-blue-500",
-  reply_received: "bg-emerald-500",
-  review_needed: "bg-amber-500",
+export const WORKFLOW_STAGE_DOT_COLORS: Record<string, string> = {
+  sourced: "bg-slate-400",
+  outreach_sent: "bg-blue-500",
+  replied: "bg-emerald-500",
   negotiating: "bg-purple-500",
-  meeting_scheduled: "bg-indigo-500",
-  contract_pending: "bg-orange-500",
+  meeting: "bg-indigo-500",
+  contracting: "bg-orange-500",
   closed_won: "bg-lime-500",
   closed_lost: "bg-gray-400",
 };
 
-// Legacy color maps (used by detail pages)
-export const STAGE_COLORS: Record<string, string> = CRM_STAGE_COLORS;
+// Legacy aliases
+export const CRM_STAGES = WORKFLOW_STAGES;
+export type CrmStage = WorkflowStage;
+export const CRM_STAGE_LABELS = WORKFLOW_STAGE_LABELS;
+export const CRM_STAGE_COLORS = WORKFLOW_STAGE_COLORS;
+export const CRM_STAGE_DOT_COLORS = WORKFLOW_STAGE_DOT_COLORS;
+export const STAGE_COLORS: Record<string, string> = WORKFLOW_STAGE_COLORS;
 
 export const STATUS_COLORS: Record<string, string> = {
   pending: "bg-amber-50 text-amber-700 border-amber-200",

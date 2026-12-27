@@ -15,8 +15,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Creator Outreach Agent",
-  description: "Dashboard for managing creator outreach campaigns",
+  title: "Outreach OS",
+  description: "Dashboard for managing cold outreach campaigns",
 };
 
 export default function RootLayout({

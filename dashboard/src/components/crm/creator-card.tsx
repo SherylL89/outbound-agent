@@ -21,7 +21,14 @@ export function CreatorCard({
       onClick={onClick}
     >
       <CardContent className="space-y-1.5 p-3">
-        <p className="text-sm font-medium truncate">{card.name}</p>
+        <div className="flex items-center justify-between">
+          <p className="text-sm font-medium truncate">{card.name}</p>
+          {card.owner && (
+            <span className="text-[10px] text-muted-foreground bg-muted rounded-full px-1.5 py-0.5 shrink-0 ml-1">
+              {card.owner}
+            </span>
+          )}
+        </div>
         <p className="text-xs text-muted-foreground truncate">{card.email}</p>
         <div className="flex items-center justify-between text-xs text-muted-foreground pt-1">
           <span className="truncate">{card.nextAction}</span>

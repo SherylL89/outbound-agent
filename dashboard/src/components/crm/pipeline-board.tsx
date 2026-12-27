@@ -46,7 +46,7 @@ export function PipelineBoard({
     if (list) {
       list.push(card);
     } else {
-      grouped.get("outreach")!.push(card);
+      grouped.get("sourced")!.push(card);
     }
   }
 

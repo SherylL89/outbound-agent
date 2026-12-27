@@ -1,52 +1,52 @@
 import useSWR from "swr";
 import { fetcher } from "@/lib/api";
-import type { Creator, Negotiation, Meeting, Contract } from "@/lib/types";
-import type { CrmStage } from "@/lib/constants";
+import type { Creator, Negotiation } from "@/lib/types";
+import type { WorkflowStage } from "@/lib/constants";
 
 export interface PipelineCard {
   id: string;
   name: string;
   email: string;
-  stage: CrmStage;
+  stage: WorkflowStage;
   nextAction: string;
   nextDue: string | null;
   pendingActions: number;
   batch: string;
+  owner: string | null;
 }
 
-/** Compute CRM stage from creator data + related records */
+export interface FunnelMetrics {
+  total: number;
+  responseRate: number; // percentage
+  activeDeals: number;
+  pendingApprovals: number;
+}
+
+/** Compute workflow stage from creator data + negotiation status */
 function computeStage(
   creator: Creator,
   negotiation: Negotiation | null,
-  meetings: Meeting[],
-  contracts: Contract[],
-): CrmStage {
+): WorkflowStage {
   // Closed states
   if (creator.stage === "closed") {
-    const hasSignedContract = contracts.some((c) => c.status === "signed" || c.status === "verified");
-    return hasSignedContract ? "closed_won" : "closed_lost";
+    return "closed_lost";
   }
 
-  // Contract pending
-  if (contracts.some((c) => ["draft", "sent", "viewed"].includes(c.status))) {
-    return "contract_pending";
+  // Active negotiation → check if contracting or negotiating
+  if (negotiation) {
+    if (negotiation.status === "agreed") return "contracting";
+    if (!["closed"].includes(negotiation.status)) return "negotiating";
   }
 
-  // Meeting scheduled
-  if (meetings.some((m) => m.status === "confirmed" || m.status === "proposed")) {
-    return "meeting_scheduled";
-  }
+  // Map backend stage to workflow stage
+  if (creator.stage === "review_needed") return "replied";
+  if (creator.stage === "reply_received") return "replied";
 
-  // Negotiating
-  if (negotiation && !["closed", "agreed"].includes(negotiation.status)) {
-    return "negotiating";
-  }
+  // Sourced vs outreach_sent
+  if (creator.sent_count === 0) return "sourced";
+  if (creator.last_inbound) return "replied";
 
-  // Map creator.stage directly for early stages
-  if (creator.stage === "review_needed") return "review_needed";
-  if (creator.stage === "reply_received") return "reply_received";
-
-  return "outreach";
+  return "outreach_sent";
 }
 
 export function usePipeline() {
@@ -75,9 +75,7 @@ export function usePipeline() {
 
     for (const c of creators) {
       const neg = negMap.get(c.id) ?? null;
-      // We don't have per-creator meetings/contracts in bulk yet, so pass empty arrays
-      // The stage computation will fall through to the simpler logic
-      const stage = computeStage(c, neg, [], []);
+      const stage = computeStage(c, neg);
 
       cards.push({
         id: c.id,
@@ -88,9 +86,29 @@ export function usePipeline() {
         nextDue: c.next_due,
         pendingActions: 0,
         batch: c.batch,
+        owner: c.owner,
       });
     }
   }
 
-  return { cards, isLoading };
+  // Compute funnel metrics
+  const outreachSent = cards.filter((c) => c.stage !== "sourced").length;
+  const replied = cards.filter((c) =>
+    ["replied", "negotiating", "meeting", "contracting", "closed_won"].includes(c.stage),
+  ).length;
+  const activeDeals = cards.filter((c) =>
+    ["negotiating", "meeting", "contracting"].includes(c.stage),
+  ).length;
+
+  const metrics: FunnelMetrics = {
+    total: cards.length,
+    responseRate: outreachSent > 0 ? Math.round((replied / outreachSent) * 100) : 0,
+    activeDeals,
+    pendingApprovals: 0, // filled from summary on the page
+  };
+
+  // Extract unique owners for filter
+  const owners = [...new Set(cards.map((c) => c.owner).filter(Boolean))] as string[];
+
+  return { cards, metrics, owners, isLoading };
 }

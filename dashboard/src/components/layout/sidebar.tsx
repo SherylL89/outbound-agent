@@ -47,13 +47,13 @@ export function Sidebar() {
           <Zap className="h-4 w-4" />
         </div>
         <span className="text-base font-semibold tracking-tight">
-          Outreach Agent
+          Outreach OS
         </span>
       </div>
 
       {/* Nav */}
       <div className="flex-1 overflow-y-auto px-2.5 py-4">
-        <NavSection title="CRM" items={CRM_NAV} />
+        <NavSection title="Outreach" items={CRM_NAV} />
         <NavSection title="Dev Tools" items={DEV_TOOLS_NAV} />
       </div>
 
