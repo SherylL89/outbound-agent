@@ -122,6 +122,7 @@ export default function CreatorsPage() {
                   <Link
                     href={`/creators/${creator.id}`}
                     className="hover:underline"
+                    style={{ color: "#1f6b45" }}
                   >
                     {creator.name}
                   </Link>

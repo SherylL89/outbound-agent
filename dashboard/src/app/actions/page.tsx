@@ -195,15 +195,42 @@ export default function ActionsPage() {
                     )}
                   </div>
 
-                  {/* Draft / Payload */}
-                  <div>
-                    <span className="text-sm text-muted-foreground">
-                      Payload (Draft)
-                    </span>
-                    <pre className="mt-1 whitespace-pre-wrap rounded-md border bg-muted p-4 text-sm font-mono max-h-[400px] overflow-y-auto">
-                      <code>{selected.payload}</code>
-                    </pre>
-                  </div>
+                  {/* Email Preview */}
+                  {(() => {
+                    try {
+                      const p = JSON.parse(selected.payload);
+                      return (
+                        <div className="rounded-lg border bg-muted/30">
+                          <div className="border-b px-4 py-3 space-y-1 text-sm">
+                            <div className="flex gap-2">
+                              <span className="text-muted-foreground w-14 shrink-0">To:</span>
+                              <span className="font-medium">{p.to}</span>
+                            </div>
+                            <div className="flex gap-2">
+                              <span className="text-muted-foreground w-14 shrink-0">From:</span>
+                              <span>{p.from}</span>
+                            </div>
+                            <div className="flex gap-2">
+                              <span className="text-muted-foreground w-14 shrink-0">Subject:</span>
+                              <span className="font-semibold">{p.subject}</span>
+                            </div>
+                          </div>
+                          <div className="px-4 py-4 text-sm whitespace-pre-wrap leading-relaxed max-h-[300px] overflow-y-auto">
+                            {p.body}
+                          </div>
+                        </div>
+                      );
+                    } catch {
+                      return (
+                        <div>
+                          <span className="text-sm text-muted-foreground">Payload</span>
+                          <pre className="mt-1 whitespace-pre-wrap rounded-md border bg-muted p-4 text-sm font-mono max-h-[400px] overflow-y-auto">
+                            <code>{selected.payload}</code>
+                          </pre>
+                        </div>
+                      );
+                    }
+                  })()}
 
                   {/* Approve button */}
                   {selected.status === "pending" && (
