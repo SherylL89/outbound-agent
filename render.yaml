@@ -1,3 +1,9 @@
+databases:
+  - name: creator-outreach-db
+    plan: free
+    databaseName: outreach
+    user: outreach
+
 services:
   # FastAPI backend
   - type: web
@@ -8,7 +14,9 @@ services:
     startCommand: uvicorn dashboard.api.server:app --host 0.0.0.0 --port $PORT
     envVars:
       - key: DATABASE_URL
-        sync: false  # Set manually from Supabase connection string
+        fromDatabase:
+          name: creator-outreach-db
+          property: connectionString
       - key: CONFIG_PATH
         value: config/production.json
       - key: FRONTEND_URL
