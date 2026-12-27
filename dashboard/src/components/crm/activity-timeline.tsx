@@ -103,12 +103,13 @@ function NegotiationActions({
   const { loading, error, submit: action } = useTimelineAction(`/api/negotiations/${negotiationId}`, onRefresh);
 
   // Only show actions on the latest round that's actionable
-  if (!["quote_received", "revised_received", "counter_sent"].includes(round.state)) return null;
+  // negotiator.py writes round states: quote, counter, revised, agreed
+  if (!["quote", "revised", "counter"].includes(round.state)) return null;
 
   return (
     <div className="flex flex-wrap gap-2 mt-2">
       {error && <span role="alert" className="text-xs text-red-600">{error}</span>}
-      {(round.state === "quote_received" || round.state === "revised_received") && (
+      {(round.state === "quote" || round.state === "revised") && (
         <>
           <InlineButton
             label="Agree"
@@ -158,7 +159,7 @@ function MeetingActions({
         {slots.map((slot) => (
           <InlineButton
             key={slot}
-            label={slots.length === 1 ? "Confirm" : `Confirm ${formatDate(slot)}`}
+            label={`Confirm ${formatDate(slot)}`}
             onClick={() => action("confirm", { slot })}
             disabled={loading}
           />
