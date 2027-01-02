@@ -1,0 +1,32 @@
+{"id":"C01","input":"I'm interested in the spring launch. Please send the brief.","expected":{"label":"interested"},"tags":["positive"]}
+{"id":"C02","input":"Yes, count me in. Where should I send my shipping details?","expected":{"label":"interested"},"tags":["positive"]}
+{"id":"C03","input":"Sounds great! The dates work for me and I'd like to take part.","expected":{"label":"interested"},"tags":["positive"]}
+{"id":"C04","input":"I would love to join the campaign. May I see the creative guidelines?","expected":{"label":"interested"},"tags":["positive"]}
+{"id":"C05","input":"My rate is USD 900 for a single Reel, including one revision.","expected":{"label":"rates_received"},"tags":["quote"]}
+{"id":"C06","input":"I charge GBP 750 for one TikTok video.","expected":{"label":"rates_received"},"tags":["quote"]}
+{"id":"C07","input":"Thanks for the call. The final package comes to €2,100.","expected":{"label":"rates_received"},"tags":["quote","past-meeting"]}
+{"id":"C08","input":"The price for a dedicated YouTube video is CAD 4,000.","expected":{"label":"rates_received"},"tags":["quote"]}
+{"id":"C09","input":"Can we schedule a meeting on Tuesday at 10 Pacific?","expected":{"label":"meeting_request"},"tags":["scheduling"]}
+{"id":"C10","input":"Before I share rates, can we jump on a call to discuss usage?","expected":{"label":"meeting_request"},"tags":["scheduling","deferred-pricing"]}
+{"id":"C11","input":"I'm interested. Could you send a Zoom invite for Friday morning?","expected":{"label":"meeting_request"},"tags":["scheduling","mixed-intent"]}
+{"id":"C12","input":"Could we move our Google Meet to Thursday instead?","expected":{"label":"meeting_request"},"tags":["scheduling"]}
+{"id":"C13","input":"I have to decline this campaign because of an exclusivity clause.","expected":{"label":"declined"},"tags":["refusal"]}
+{"id":"C14","input":"I'm not interested in this project, but feel free to send future opportunities.","expected":{"label":"declined"},"tags":["refusal","negation"]}
+{"id":"C15","input":"No thanks, this product isn't a fit for my audience.","expected":{"label":"declined"},"tags":["refusal"]}
+{"id":"C16","input":"I'll pass on this one. Good luck with the launch.","expected":{"label":"declined"},"tags":["refusal"]}
+{"id":"C17","input":"Automatic response — I am out of office until Monday.","expected":{"label":"out_of_office"},"tags":["automatic"]}
+{"id":"C18","input":"I'm away on parental leave. My colleague will handle urgent requests.","expected":{"label":"out_of_office"},"tags":["automatic"]}
+{"id":"C19","input":"OOO through April 5. I will respond when I return.","expected":{"label":"out_of_office"},"tags":["automatic"]}
+{"id":"C20","input":"Auto-reply: I'm on vacation. Please call reception for urgent matters.","expected":{"label":"out_of_office"},"tags":["automatic","incidental-call"]}
+{"id":"C21","input":"Undeliverable: Recipient address rejected by destination server.","expected":{"label":"bounce"},"tags":["delivery"]}
+{"id":"C22","input":"550 5.1.1 The email account you tried to reach does not exist.","expected":{"label":"bounce"},"tags":["delivery","smtp"]}
+{"id":"C23","input":"MAILER-DAEMON: Permanent delivery failure. Recipient unknown.","expected":{"label":"bounce"},"tags":["delivery"]}
+{"id":"C24","input":"Delivery failed permanently. The recipient domain could not be found.","expected":{"label":"bounce"},"tags":["delivery"]}
+{"id":"C25","input":"Unsubscribe me from all future campaign emails.","expected":{"label":"unsubscribe"},"tags":["opt-out"]}
+{"id":"C26","input":"Please remove this address from your mailing list.","expected":{"label":"unsubscribe"},"tags":["opt-out"]}
+{"id":"C27","input":"No thanks. Please do not contact me again.","expected":{"label":"unsubscribe"},"tags":["opt-out","mixed-intent"]}
+{"id":"C28","input":"Stop sending messages to this inbox, including follow-ups.","expected":{"label":"unsubscribe"},"tags":["opt-out"]}
+{"id":"C29","input":"Received, thank you.","expected":{"label":"uncertain"},"tags":["ambiguous"]}
+{"id":"C30","input":"Which country is the campaign running in?","expected":{"label":"uncertain"},"tags":["ambiguous"]}
+{"id":"C31","input":"Please resend the attachment. It won't open on my phone.","expected":{"label":"uncertain"},"tags":["ambiguous"]}
+{"id":"C32","input":"Is the budget USD 800 or USD 1,200? I haven't decided whether to participate.","expected":{"label":"uncertain"},"tags":["ambiguous","budget-question"]}

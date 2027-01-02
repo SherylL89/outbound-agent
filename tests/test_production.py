@@ -37,6 +37,19 @@ class ProductionTests(unittest.TestCase):
         e.update(kw)
         return self.p.ingest(e)
 
+    def test_opt_out_invalidates_approved_message_and_blocks_dispatch(self):
+        from eval_runner import _default_classifier
+        action = self.action()
+        self.approve(action)
+        reply = "The rate was fine, but please remove me from your contact list."
+        label = _default_classifier(reply)
+        self.assertEqual(label, 'unsubscribe')
+        self.inbound(labels=[label], evidence=reply)
+        self.assertEqual(self.p.creator('P1')['stage'], 'closed')
+        self.assertEqual(self.p.action(action['id'])['status'], 'stale')
+        with self.assertRaisesRegex(ValueError, 'Dispatch disabled'):
+            self.p.claim(action['id'], self.c['mailbox'], NOW, NOW)
+
     def test_explicit_cc_sends_and_reply_maps_to_same_creator(self):
         self.c['registered_threads']['P1']['authorized_cc'] = ['manager@example.com']
         self.payload['cc'] = 'manager@example.com'

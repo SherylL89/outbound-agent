@@ -13,6 +13,11 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest discover -s tests -v
+      - name: Verify fixed benchmark inputs
+        working-directory: evals/curated-v1
+        run: sha256sum --check SHA256SUMS
+      - name: Score fixed outreach benchmark
+        run: python eval_runner.py --eval-dir evals/curated-v1 --threshold classification=0.80 extraction=0.70
       - run: python simulator.py --creators 30 --seed 42 --output-dir _eval_output --temporal
       - run: python eval_runner.py --eval-dir _eval_output/evals --threshold classification=0.80 extraction=0.70
       - run: python deploy.py validate tests/config.json

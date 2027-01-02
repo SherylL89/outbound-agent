@@ -4,6 +4,7 @@ Loads golden evaluation datasets, scores classifier and extractor callables,
 and reports pass rates with configurable thresholds. Exits non-zero on failure.
 """
 import json
+import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -234,21 +235,47 @@ def run_eval(
     return EvalReport(results=results, passed=passed, summary=summary)
 
 
+_OPT_OUT = re.compile(
+    r"\b(?:unsubscribe(?:\s+(?:me|us|this address|from)|(?=[.!?,\s]*$))"
+    r"|(?:remove|take)\s+(?:me|us|my email(?: address)?|this address)\s+(?:from|off)\b"
+    r"[^.!?\n]*(?:list|mailing|database|campaign|outreach)"
+    r"|(?:do not|don't|never)\s+(?:contact|email|message|reach out to)\s+(?:me|us)"
+    r"|stop\s+(?:emailing|contacting|messaging|sending (?:me |us )?(?:emails?|messages?|follow-ups?))"
+    r"|no (?:more|further) (?:emails?|contact|messages?))\b"
+)
+
+
 def _default_classifier(text: str) -> str:
-    """Simple rule-based classifier for CI use."""
-    lower = text.lower()
-    if any(w in lower for w in ['rate', 'price', '$', '€', '£', 'usd', 'eur', 'package']):
-        return 'rates_received'
-    if any(w in lower for w in ['interested', 'love to', 'would love', 'sounds great']):
-        return 'interested'
-    if any(w in lower for w in ['meeting', 'call', 'schedule', 'zoom', 'google meet']):
-        return 'meeting_request'
-    if any(w in lower for w in ['decline', 'pass', 'not interested', 'no thank']):
-        return 'declined'
-    if any(w in lower for w in ['out of office', 'ooo', 'vacation', 'away']):
-        return 'out_of_office'
-    if any(w in lower for w in ['bounce', 'undeliverable', 'mailer-daemon']):
+    """Classify the current reply, giving sender intent priority over topic words."""
+    from extractor import rule_based_extract
+
+    current = re.split(r"(?im)^\s*(?:On .+ wrote:|[- ]*Original Message[- ]*$)", text)[0]
+    lower = '\n'.join(line for line in current.splitlines()
+                      if not line.lstrip().startswith('>')).casefold().replace('’', "'").strip()
+    # Don't treat a footer link or a negated request as a direct instruction.
+    for line in lower.splitlines():
+        request = re.sub(r"\b(?:don't|do not|never) (?:unsubscribe|remove|take)\b", "", line)
+        request = re.sub(r"\b(?:click|tap|link) (?:here )?to unsubscribe\b", "", request)
+        if _OPT_OUT.search(request):
+            return 'unsubscribe'
+
+    if re.search(r'\b(?:bounce[ds]?|undeliverable|mailer-daemon|delivery (?:failed|failure)|'
+                 r'recipient (?:unknown|address rejected)|5\.1\.1|mailbox unavailable)\b', lower):
         return 'bounce'
+    if re.search(r"\b(?:out of (?:the )?office|ooo|on vacation|away (?:from|on|until|through))\b", lower):
+        return 'out_of_office'
+    if re.search(r"\b(?:decline|pass on|no thanks?|not interested|not a fit|fully booked|"
+                 r"isn't the right fit|not taking on)\b", lower):
+        return 'declined'
+    # A firm offer beats an incidental reference to a past or optional call.
+    if rule_based_extract(lower, 'eval') is not None:
+        return 'rates_received'
+    if re.search(r'\b(?:meeting|call|schedule|reschedule|zoom|google meet|time slots?)\b', lower):
+        return 'meeting_request'
+    if re.search(r'\b(?:interested|love to|sounds great|count me in|happy to explore)\b', lower):
+        return 'interested'
+    if re.search(r'\b(?:here are my rates|my rate card|my pricing is|my rates are)\b', lower):
+        return 'rates_received'
     return 'uncertain'
 
 

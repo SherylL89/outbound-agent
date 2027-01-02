@@ -176,10 +176,60 @@ _SCOPE_KEYWORDS = {
 def detect_scope(text: str) -> Optional[str]:
     """Detect scope from text using keyword matching. Returns best match or None."""
     lower = re.sub(r"\byt\b", "youtube", text.lower())
+    lower = re.sub(r"\b(?:integrate|integrated|sponsor(?:ed)? segment)\b", "integration", lower)
+    lower = re.sub(r"\b(?:devoted entirely|entirely devoted|solely about)\b", "dedicated", lower)
     for scope, keywords in _SCOPE_KEYWORDS.items():
         if all(kw in lower for kw in keywords):
             return scope
     return None
+
+
+_PRICE_CUE = re.compile(
+    r'\b(?:(?P<exclude>previous|old|original|prior|instead of|budget|deposit|'
+    r'down payment|add-on|extra|optional|surcharge)|'
+    r'(?P<primary>revised|updated|final|total|combined|all-in|now)|'
+    r'(?P<offer>i (?:can offer|charge|can do)|my (?:fee|rate) is))\b'
+)
+
+
+def _primary_offer(text: str) -> Optional[tuple[float, str, str]]:
+    """Select the primary fee and its context, excluding non-offers."""
+    candidates = []
+    for paragraph in re.split(r'\n\s*\n', text):
+        for sentence in re.split(r'(?<=[.!?;])\s+|\n', paragraph):
+            matches = list(_AMOUNT_PATTERN.finditer(sentence))
+            if sentence.endswith('?') and re.search(r'\bbudget\b', sentence, re.I):
+                continue
+            for i, match in enumerate(matches):
+                parsed = parse_amount(match.group())
+                if not parsed:
+                    continue
+                # A deposit and the full fee can occur in the same sentence.
+                # The nearest cue before the amount determines its role.
+                start = matches[i - 1].end() if i else 0
+                end = matches[i + 1].start() if i + 1 < len(matches) else len(sentence)
+                left = sentence[start:match.start()].lower()
+                right = sentence[match.end():end].lower()
+                if re.match(r'\s*(?:deposit|down payment|budget|extra|surcharge)\b', right):
+                    continue
+                cues = list(_PRICE_CUE.finditer(left))
+                role = cues[-1].lastgroup if cues else None
+                if role == 'exclude':
+                    continue
+                priority = role == 'primary' or bool(
+                    re.match(r'\s*(?:total|combined|all-in)\b', right)
+                )
+                context = sentence if detect_scope(sentence) else paragraph
+                candidates.append((priority, parsed, context))
+
+    if not candidates:
+        return None
+    priority, (amount, currency), context = max(candidates, key=lambda item: item[0])
+    if not priority and len(candidates) > 1 and re.search(
+        r'\b(?:alternatives|choose one|either|pick one)\b|\d\s+or\s+(?:[A-Z]{3}\s+|[$€£])?\d', text, re.I
+    ):
+        return None
+    return amount, currency, context
 
 
 def rule_based_extract(text: str, creator_id: str) -> Optional[PricingExtract]:
@@ -188,13 +238,10 @@ def rule_based_extract(text: str, creator_id: str) -> Optional[PricingExtract]:
     Returns a PricingExtract if a clear amount+currency is found, else None.
     Confidence is set based on extraction clarity.
     """
-    parsed = parse_amount(text)
-    if not parsed:
+    primary = _primary_offer(text)
+    if not primary:
         return None
-    amount, currency = parsed
-    # A separate rate card can mention additional platforms. Keep the scope
-    # of the paragraph containing the quoted price when it is explicit.
-    offer = next((part for part in re.split(r'\n\s*\n', text) if parse_amount(part)), '')
+    amount, currency, offer = primary
     scope = detect_scope(offer) or detect_scope(text) or 'reel_only'
 
     # Detect per-platform breakdown

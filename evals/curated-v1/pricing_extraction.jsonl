@@ -1,0 +1,32 @@
+{"id":"P01","input":"For one Instagram Reel my fee is USD 1,250.","expected":{"amount":1250,"currency":"USD","scope":"reel_only"},"tags":["direct"]}
+{"id":"P02","input":"One Reel costs £875.50, including two revisions.","expected":{"amount":875.5,"currency":"GBP","scope":"reel_only"},"tags":["decimal"]}
+{"id":"P03","input":"My previous price was CAD 900. My revised quote is CAD 750 for one Reel.","expected":{"amount":750,"currency":"CAD","scope":"reel_only"},"tags":["revision"]}
+{"id":"P04","input":"For the Reel alone, 3,200 BRL. Paid usage is an extra 600 BRL.","expected":{"amount":3200,"currency":"BRL","scope":"reel_only"},"tags":["add-on"]}
+{"id":"P05","input":"One TikTok video is AUD 1,100.","expected":{"amount":1100,"currency":"AUD","scope":"tiktok_only"},"tags":["direct"]}
+{"id":"P06","input":"I can make the TikTok post for 850 EUR with one edit.","expected":{"amount":850,"currency":"EUR","scope":"tiktok_only"},"tags":["suffix"]}
+{"id":"P07","input":"My quote for this TikTok is ₩950,000.\n\nOther formats for reference only: IG Reel ₩800,000, YouTube integration ₩1,400,000.","expected":{"amount":950000,"currency":"KRW","scope":"tiktok_only"},"tags":["rate-card"]}
+{"id":"P08","input":"Your budget was USD 700. I can offer one TikTok for USD 950.","expected":{"amount":950,"currency":"USD","scope":"tiktok_only"},"tags":["budget"]}
+{"id":"P09","input":"I charge €1,400 for one YouTube Short.","expected":{"amount":1400,"currency":"EUR","scope":"youtube_short"},"tags":["direct"]}
+{"id":"P10","input":"For a YT Short, the total would be JPY 120,000.","expected":{"amount":120000,"currency":"JPY","scope":"youtube_short"},"tags":["abbreviation"]}
+{"id":"P11","input":"YouTube Shorts — 600 GBP per video. Extra edits are 50 GBP each.","expected":{"amount":600,"currency":"GBP","scope":"youtube_short"},"tags":["add-on"]}
+{"id":"P12","input":"The USD 200 deposit is part of my total USD 1,000 fee for one YouTube Short.","expected":{"amount":1000,"currency":"USD","scope":"youtube_short"},"tags":["deposit"]}
+{"id":"P13","input":"For a Reel and a TikTok together I charge CAD 2,200.","expected":{"amount":2200,"currency":"CAD","scope":"reel_tiktok_bundle"},"tags":["direct"]}
+{"id":"P14","input":"My combined TikTok + IG Reel package is R$ 5,400.","expected":{"amount":5400,"currency":"BRL","scope":"reel_tiktok_bundle"},"tags":["symbol"]}
+{"id":"P15","input":"Reel alone is USD 800 and TikTok alone is USD 600. My combined Reel and TikTok offer is USD 1,200 total.","expected":{"amount":1200,"currency":"USD","scope":"reel_tiktok_bundle"},"tags":["rate-card","bundle-total"]}
+{"id":"P16","input":"One Reel plus one TikTok will cost 1,950 AUD.\n\nOptional YouTube integration is AUD 900 extra.","expected":{"amount":1950,"currency":"AUD","scope":"reel_tiktok_bundle"},"tags":["add-on"]}
+{"id":"P17","input":"One Reel, one TikTok and one YouTube integration cost USD 4,500 combined.","expected":{"amount":4500,"currency":"USD","scope":"reel_tiktok_yt_bundle"},"tags":["direct"]}
+{"id":"P18","input":"My package for Reel + TikTok + YT Short is £2,750.","expected":{"amount":2750,"currency":"GBP","scope":"reel_tiktok_yt_bundle"},"tags":["abbreviation"]}
+{"id":"P19","input":"For the Instagram Reel, TikTok and YouTube video together, the fee is 390,000 JPY.","expected":{"amount":390000,"currency":"JPY","scope":"reel_tiktok_yt_bundle"},"tags":["suffix"]}
+{"id":"P20","input":"Instead of EUR 5,000, I'll do the Reel, TikTok and YouTube bundle for EUR 4,000.","expected":{"amount":4000,"currency":"EUR","scope":"reel_tiktok_yt_bundle"},"tags":["revision"]}
+{"id":"P21","input":"A 60-second YouTube integration is USD 2,800.","expected":{"amount":2800,"currency":"USD","scope":"youtube_integration"},"tags":["direct"]}
+{"id":"P22","input":"For a YT integration my quote is KRW 2,000,000.","expected":{"amount":2000000,"currency":"KRW","scope":"youtube_integration"},"tags":["abbreviation"]}
+{"id":"P23","input":"I charge 3,100 CAD to integrate a 90-second sponsor segment into my next YouTube upload.","expected":{"amount":3100,"currency":"CAD","scope":"youtube_integration"},"tags":["paraphrase"]}
+{"id":"P24","input":"The YouTube integration costs AUD 3,500.\n\nFor reference, a dedicated YouTube upload would be AUD 7,500.","expected":{"amount":3500,"currency":"AUD","scope":"youtube_integration"},"tags":["rate-card"]}
+{"id":"P25","input":"A dedicated YouTube video costs EUR 6,200.","expected":{"amount":6200,"currency":"EUR","scope":"youtube_dedicated"},"tags":["direct"]}
+{"id":"P26","input":"My dedicated YT review is ¥480,000 in Japanese yen, including filming and editing.","expected":{"amount":480000,"currency":"JPY","scope":"youtube_dedicated"},"tags":["abbreviation"]}
+{"id":"P27","input":"For a full YouTube video devoted entirely to your product I charge USD 8,000.","expected":{"amount":8000,"currency":"USD","scope":"youtube_dedicated"},"tags":["paraphrase"]}
+{"id":"P28","input":"My dedicated YouTube review is GBP 4,800. A 30-day license adds GBP 500.","expected":{"amount":4800,"currency":"GBP","scope":"youtube_dedicated"},"tags":["add-on"]}
+{"id":"P29","input":"I can share my rates for TikTok after our call.","expected":{"amount":null},"tags":["abstain","no-price"]}
+{"id":"P30","input":"Is your budget USD 3,000 for a Reel? I haven't set my fee yet.","expected":{"amount":null},"tags":["abstain","budget"]}
+{"id":"P31","input":"One YouTube Short is 1,400. I'll confirm the currency tomorrow.","expected":{"amount":null},"tags":["abstain","no-currency"]}
+{"id":"P32","input":"Here are two separate alternatives. Reel: CAD 900. TikTok: CAD 650. Choose one before I prepare a final quote.","expected":{"amount":null},"tags":["abstain","alternatives"]}
