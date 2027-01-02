@@ -168,14 +168,14 @@ _SCOPE_KEYWORDS = {
     'reel_tiktok_bundle': ['reel', 'tiktok'],
     'youtube_dedicated': ['dedicated', 'youtube'],
     'youtube_integration': ['integration', 'youtube'],
-    'youtube_short': ['youtube short', 'yt short'],
+    'youtube_short': ['youtube short'],
     'tiktok_only': ['tiktok'],
     'reel_only': ['reel', 'instagram'],
 }
 
 def detect_scope(text: str) -> Optional[str]:
     """Detect scope from text using keyword matching. Returns best match or None."""
-    lower = text.lower()
+    lower = re.sub(r"\byt\b", "youtube", text.lower())
     for scope, keywords in _SCOPE_KEYWORDS.items():
         if all(kw in lower for kw in keywords):
             return scope
@@ -192,7 +192,10 @@ def rule_based_extract(text: str, creator_id: str) -> Optional[PricingExtract]:
     if not parsed:
         return None
     amount, currency = parsed
-    scope = detect_scope(text) or 'reel_only'
+    # A separate rate card can mention additional platforms. Keep the scope
+    # of the paragraph containing the quoted price when it is explicit.
+    offer = next((part for part in re.split(r'\n\s*\n', text) if parse_amount(part)), '')
+    scope = detect_scope(offer) or detect_scope(text) or 'reel_only'
 
     # Detect per-platform breakdown
     all_amounts = parse_all_amounts(text)

@@ -398,9 +398,9 @@ _INTERESTED_TEMPLATES = [
 ]
 
 _RATES_TEMPLATES = [
-    "Hi Emily,\n\nThanks for the opportunity! Here are my rates:\n\n- {platform1}: ${amount1:,.0f}\n- {platform2}: ${amount2:,.0f}\n- {usage_days}-day paid usage: ${usage_fee:,.0f}\n\nI include {revisions} revision round(s). Let me know if you'd like to discuss.\n\nBest,\n{name}",
+    "Hi Emily,\n\nThanks for the opportunity! Here are my rates. {quote}\n\nOptional extras:\n- {platform2}: {currency} {amount2:,.0f}\n- {usage_days}-day paid usage: {currency} {usage_fee:,.0f}\n\nI include {revisions} revision round(s). Let me know if you'd like to discuss.\n\nBest,\n{name}",
     "Hi,\n\nI'd love to work together. My package rate is {currency} {amount:,.0f} for {scope}. That includes content creation and {usage_days} days of usage rights. Exclusivity would be an additional {excl_fee:,.0f}.\n\nHappy to hop on a call to discuss details.\n\n{name}",
-    "Hello,\n\nPlease find my media kit attached. Standard rates:\n\nIG Reel: {currency} {reel_rate:,.0f}\nTikTok: {currency} {tt_rate:,.0f}\nYT Integration: {currency} {yt_rate:,.0f}\n\n30-day usage: {currency} {usage_fee:,.0f}\n60-day usage: {currency} {usage_fee_60:,.0f}\n\nAll rates are negotiable for the right partnership.\n\nBest,\n{name}",
+    "Hello,\n\n{quote}\n\nPlease find my media kit attached. Standard rates:\n\nIG Reel: {currency} {reel_rate:,.0f}\nTikTok: {currency} {tt_rate:,.0f}\nYT Integration: {currency} {yt_rate:,.0f}\n\n30-day usage: {currency} {usage_fee:,.0f}\n60-day usage: {currency} {usage_fee_60:,.0f}\n\nAll rates are negotiable for the right partnership.\n\nBest,\n{name}",
     "Hi Emily,\n\nAttached is my rate card. For a bundle of {scope}, my rate would be {currency} {amount:,.0f}. This includes {revisions} revision(s) and a CTA with link.\n\nUsage rights for {usage_days} days are included. Extended usage or exclusivity can be discussed separately.\n\nLooking forward to hearing from you!\n{name}",
 ]
 
@@ -578,7 +578,6 @@ def _format_rates_body(creator: SyntheticCreator,
                        rng: SimulationRNG) -> str:
     """Format a rates reply email body."""
     name = creator.greeting_name
-    platform1 = creator.platform_primary
     platform2 = creator.platforms[1] if len(creator.platforms) > 1 else "Stories"
     amount = pricing.amount
     currency = pricing.currency
@@ -592,7 +591,7 @@ def _format_rates_body(creator: SyntheticCreator,
         usage_fee = round(amount * rng.uniform(0.2, 0.5), -2)
         usage_fee_60 = round(usage_fee * 1.5, -2)
         return rng.choice(_RATES_TEMPLATES[2:3]).format(
-            name=name, currency=currency,
+            name=name, currency=currency, quote=pricing.raw_quote,
             reel_rate=reel_rate, tt_rate=tt_rate, yt_rate=yt_rate,
             usage_fee=usage_fee, usage_fee_60=usage_fee_60)
     else:
@@ -602,8 +601,8 @@ def _format_rates_body(creator: SyntheticCreator,
         revisions = pricing.revisions_included or 1
         scope = pricing.scope.replace("_", " ")
         return rng.choice(_RATES_TEMPLATES[:2] + _RATES_TEMPLATES[3:]).format(
-            name=name, platform1=platform1, platform2=platform2,
-            amount1=amount, amount2=round(amount * 0.6, -2),
+            name=name, quote=pricing.raw_quote, platform2=platform2,
+            amount2=round(amount * 0.6, -2),
             amount=amount, currency=currency,
             scope=scope, usage_days=usage_days, usage_fee=usage_fee,
             excl_fee=excl_fee, revisions=revisions)

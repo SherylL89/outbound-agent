@@ -177,6 +177,13 @@ class TestRuleBasedExtract(unittest.TestCase):
         result = rule_based_extract('I am interested, please send the brief.', 'C-001')
         self.assertIsNone(result)
 
+    def test_primary_quote_before_attachment(self):
+        text = "My rate for a YT short is EUR 1,400.\n\nIG Reel: EUR 900\nTikTok: EUR 500"
+        result = rule_based_extract(text, 'C-001')
+        self.assertEqual((result.amount, result.currency, result.scope),
+                         (1400, 'EUR', 'youtube_short'))
+        self.assertEqual(detect_scope('Reel + TikTok + YT integration'), 'reel_tiktok_yt_bundle')
+
     def test_rate_card(self):
         text = 'IG Reel: USD 6,000\nTikTok: USD 2,500\nYT Integration: USD 12,000'
         result = rule_based_extract(text, 'C-001')
