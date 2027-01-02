@@ -10,6 +10,17 @@ WORKFLOW_STAGES = [
     "meeting", "contracting", "closed_won", "closed_lost",
 ]
 
+_STAGE_NEXT_ACTION = {
+    "sourced": "Send initial outreach email",
+    "outreach_sent": "Await reply",
+    "replied": "Review reply and recommend next step",
+    "negotiating": "Send counter offer",
+    "meeting": "Schedule meeting",
+    "contracting": "Draft and send contract",
+    "closed_won": "Closed – no action needed",
+    "closed_lost": "Closed – no action needed",
+}
+
 
 def _compute_workflow_stage(creator: dict, neg: dict | None, meeting_active: bool, contracts: list) -> str:
     """Map backend state to one of the 8 workflow stages."""
@@ -17,6 +28,9 @@ def _compute_workflow_stage(creator: dict, neg: dict | None, meeting_active: boo
     if stage == "closed":
         has_signed = any(c["status"] in ("signed", "verified") for c in contracts)
         return "closed_won" if has_signed else "closed_lost"
+    # Contract fully verified → closed_won (regardless of creator.stage)
+    if any(c["kind"] == "contract" and c["status"] == "verified" for c in contracts):
+        return "closed_won"
     if neg and neg["status"] == "agreed":
         return "contracting"
     if any(c["kind"] == "contract" and c["status"] != "expired" for c in contracts):
@@ -126,6 +140,7 @@ def _enrich_creators(creators: list, db) -> list:
         result.append({
             **c,
             "workflow_stage": wf_stage,
+            "next_action": _STAGE_NEXT_ACTION.get(wf_stage, c.get("next_action", "Review status")),
             "last_activity_at": last_activity,
             "days_since_activity": days_since,
             "reply_count": reply_map.get(cid, 0),

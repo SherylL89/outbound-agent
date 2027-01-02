@@ -87,15 +87,16 @@ def _persist_simulation(result: dict):
         # Create a pending outreach action for creators in early stages
         if db_stage in ("outreach", "reply_received", "review_needed"):
             action_id = "RC-" + uuid.uuid4().hex[:12]
+            first_name = c.get("greeting_name", c.get("handle", "there")).split(".")[0].capitalize()
             payload = {
                 "to": c.get("email", f"{cid}@example.com"),
                 "from": "outreach@example.com",
-                "subject": f"Partnership Opportunity - Campaign {result.get('campaign_id', 'SIM')}",
-                "body": f"Hi {c.get('greeting_name', c.get('handle', 'there'))},\n\n"
-                        f"We'd love to collaborate with you on an upcoming campaign. "
-                        f"Based on your content in {c.get('category', 'your niche')}, "
-                        f"we think you'd be a great fit.\n\n"
-                        f"Would you be interested in learning more?\n\nBest regards",
+                "subject": f"Quick intro — brand partnership with {first_name}?",
+                "body": f"Hi {first_name},\n\n"
+                        f"I came across your content in {c.get('category', 'your niche')} and think "
+                        f"there's a great fit with our upcoming campaign. "
+                        f"We're partnering with a select group of creators and your work stood out.\n\n"
+                        f"Would you be open to a quick chat?\n\nBest,",
             }
             kind = "initial" if db_stage == "outreach" else "reply"
             status = "pending" if db_stage != "closed" else "sent"
@@ -222,17 +223,18 @@ def populate_team_simulation(req: PopulateRequest = Body(default=PopulateRequest
     team = ["Alice Chen", "Bob Kim", "Carol Liu", "David Park", "Emma Wang"]
 
     # Stage distribution per member (sums to contacts_per_member ≈ 25)
-    # 30% sourced/outreach_sent, 25% replied, 20% negotiating, 10% meeting, 10% contracting, 5% closed
+    # Realistic cold outreach: ~15% response rate from those who received outreach
+    # Most contacts in sourced/outreach_sent; very few advanced
     n = req.contacts_per_member
     base_plan = [
-        ("sourced", 0.15),
-        ("outreach_sent", 0.15),
-        ("replied", 0.25),
-        ("negotiating", 0.20),
-        ("meeting", 0.10),
-        ("contracting", 0.10),
-        ("closed_won", 0.025),
-        ("closed_lost", 0.025),
+        ("sourced", 0.28),
+        ("outreach_sent", 0.50),
+        ("replied", 0.09),
+        ("negotiating", 0.06),
+        ("meeting", 0.03),
+        ("contracting", 0.02),
+        ("closed_won", 0.01),
+        ("closed_lost", 0.01),
     ]
 
     def build_stage_plan(total: int) -> list:
@@ -336,17 +338,54 @@ def populate_team_simulation(req: PopulateRequest = Body(default=PopulateRequest
                  last_sent, last_inbound, owner, next_action),
             )
 
+            # First-touch subject line options
+            _subjects = [
+                f"Quick intro — brand partnership with {name.split()[0]}?",
+                f"Would love to work with you, {name.split()[0]}",
+                f"Reaching out — brand collaboration opportunity",
+                f"Intro: partnering with creators in your space",
+                f"Hi {name.split()[0]} — interested in a collab?",
+                f"Brand partnership idea for {name.split()[0]}",
+                f"Exploring a collab — your content caught our eye",
+                f"A new partnership opportunity — just for you",
+            ]
+            _bodies = [
+                (
+                    f"Hi {name.split()[0]},\n\n"
+                    f"I came across your content and think there's a great fit between your audience and our brand. "
+                    f"We're selectively partnering with creators like you for an upcoming campaign.\n\n"
+                    f"Would you be open to a quick chat about working together?\n\nBest,"
+                ),
+                (
+                    f"Hey {name.split()[0]},\n\n"
+                    f"I'm reaching out because we're building a creator campaign and your work stood out to us. "
+                    f"We'd love to explore a collaboration — our budget is flexible and the brief is lightweight.\n\n"
+                    f"Interested in learning more?\n\nBest,"
+                ),
+                (
+                    f"Hi {name.split()[0]},\n\n"
+                    f"We're a brand looking to partner with a small group of creators for an authentic campaign. "
+                    f"Based on your content style and audience, we think you'd be a natural fit.\n\n"
+                    f"Would you have 15 minutes for a quick call?\n\nBest,"
+                ),
+                (
+                    f"Hey {name.split()[0]},\n\n"
+                    f"Love what you've been putting out lately. We're reaching out to a select group of creators "
+                    f"about a paid partnership — great creative control, fair compensation.\n\n"
+                    f"Worth a conversation?\n\nBest,"
+                ),
+            ]
+            subj_idx = (hash(cid) & 0xFFFF) % len(_subjects)
+            body_idx = (hash(cid) & 0xFF) % len(_bodies)
+
             # --- Actions (sent emails) ---
             if sent_count > 0:
                 action_at = last_sent or ts(rng.randint(14, 45))
                 payload_dict = {
                     "to": email,
                     "from": "outreach@example.com",
-                    "subject": f"Campaign Partnership Opportunity",
-                    "body": (
-                        f"Hi {name.split()[0]},\n\nWe'd love to collaborate with you "
-                        f"on an upcoming campaign.\n\nBest regards"
-                    ),
+                    "subject": _subjects[subj_idx],
+                    "body": _bodies[body_idx],
                 }
                 db.execute(
                     "INSERT OR IGNORE INTO actions"
@@ -359,14 +398,13 @@ def populate_team_simulation(req: PopulateRequest = Body(default=PopulateRequest
             # --- Pending actions (~25%) for inbox content ---
             if stage not in ("closed_won", "closed_lost") and rng.random() < 0.25:
                 pending_kind = "initial" if sent_count == 0 else "reply"
+                pending_subj = _subjects[(subj_idx + 1) % len(_subjects)]
+                pending_body = _bodies[(body_idx + 1) % len(_bodies)]
                 pending_payload = {
                     "to": email,
                     "from": "outreach@example.com",
-                    "subject": "Campaign Partnership Opportunity",
-                    "body": (
-                        f"Hi {name.split()[0]},\n\nFollowing up on our campaign collaboration. "
-                        f"We'd love to work with you!\n\nBest regards"
-                    ),
+                    "subject": pending_subj,
+                    "body": pending_body,
                 }
                 db.execute(
                     "INSERT OR IGNORE INTO actions"
@@ -397,6 +435,7 @@ def populate_team_simulation(req: PopulateRequest = Body(default=PopulateRequest
                 )
 
             # --- Negotiation records ---
+            neg_agreed_amount: float | None = None
             if stage in ("negotiating", "meeting", "contracting", "closed_won"):
                 neg_id = "NEG-" + uuid.uuid4().hex[:12]
                 budget = float(rng.randint(2000, 15000))
@@ -420,16 +459,20 @@ def populate_team_simulation(req: PopulateRequest = Body(default=PopulateRequest
                     (neg_id, cid, neg_status, budget, "USD", 1.0, 2.0, neg_created, neg_updated),
                 )
 
-                # Negotiation rounds
+                # Negotiation rounds — fix ordering: use a fixed base so seq=1 is always oldest
                 num_rounds = rng.randint(1, 3) if stage == "negotiating" else rng.randint(2, 4)
                 round_states = ["quote", "counter", "revised", "agreed"]
+                neg_base_days = rng.randint(num_rounds * 2 + 2, 20)
                 for seq in range(1, num_rounds + 1):
                     rstate = round_states[min(seq - 1, len(round_states) - 1)]
                     if seq == num_rounds and neg_status == "agreed":
                         rstate = "agreed"
                     amount = float(rng.randint(500, int(budget)))
+                    if rstate == "agreed":
+                        neg_agreed_amount = amount
                     actor = "creator" if seq % 2 == 1 else owner
-                    round_at = ts(max(1, rng.randint(5, 20) - seq * 2))
+                    # Each subsequent round is strictly more recent (fewer days back)
+                    round_at = ts(max(1, neg_base_days - (seq - 1) * 2))
                     db.execute(
                         "INSERT OR IGNORE INTO negotiation_rounds"
                         "(id, negotiation, seq, state, amount, currency, actor, notes, evidence, created_at) "
@@ -461,7 +504,8 @@ def populate_team_simulation(req: PopulateRequest = Body(default=PopulateRequest
             if stage in ("contracting", "closed_won"):
                 ctr_id = "CTR-" + uuid.uuid4().hex[:12]
                 ctr_created = ts(rng.randint(14, 30))
-                amount = float(rng.randint(500, 10000))
+                # Use the negotiated agreed amount so contract matches the negotiation
+                amount = neg_agreed_amount if neg_agreed_amount is not None else float(rng.randint(500, 10000))
 
                 if stage == "closed_won":
                     ctr_status = rng.choice(["signed", "verified"])

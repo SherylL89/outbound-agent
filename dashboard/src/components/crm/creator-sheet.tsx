@@ -44,7 +44,7 @@ export function CreatorSheet({
     <Sheet open={open} onOpenChange={(o) => !o && onClose()}>
       <SheetContent className="w-[400px] overflow-y-auto">
         <SheetHeader>
-          <SheetTitle>{creator?.name ?? "Creator"}</SheetTitle>
+          <SheetTitle>{creator?.name ?? "Contact"}</SheetTitle>
         </SheetHeader>
 
         {isLoading ? (

@@ -288,7 +288,7 @@ export function ActivityTimeline({
                   {entry.status}
                 </Badge>
               </div>
-              {entry.description && (
+              {entry.description && !showOutcome && (
                 <p className="text-xs text-muted-foreground">
                   {entry.description}
                 </p>

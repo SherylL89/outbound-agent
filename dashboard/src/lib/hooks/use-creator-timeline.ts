@@ -76,7 +76,7 @@ export function useCreatorTimeline({
         id: `contract-${c.id}`,
         kind: "contract",
         title: `${c.kind.toUpperCase()} — ${c.status}`,
-        description: c.amount != null ? `${c.amount} ${c.currency}` : "No amount set",
+        description: c.kind === "nda" ? "Non-disclosure agreement" : (c.amount != null ? `${c.amount} ${c.currency}` : "No amount set"),
         status: c.status,
         date: c.created_at,
         data: c,

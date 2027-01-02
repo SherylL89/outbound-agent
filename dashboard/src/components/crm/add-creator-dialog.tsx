@@ -37,7 +37,7 @@ export function AddCreatorDialog({ onCreated }: { onCreated: () => void }) {
       setBatch("manual");
       onCreated();
     } catch (err: any) {
-      setError(err.message || "Failed to create creator");
+      setError(err.message || "Failed to create contact");
     } finally {
       setSaving(false);
     }
@@ -53,11 +53,11 @@ export function AddCreatorDialog({ onCreated }: { onCreated: () => void }) {
         }
       >
         <Plus className="h-4 w-4" />
-        Add Creator
+        Add Contact
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add Creator</DialogTitle>
+          <DialogTitle>Add Contact</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
@@ -65,7 +65,7 @@ export function AddCreatorDialog({ onCreated }: { onCreated: () => void }) {
             <Input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Creator name"
+              placeholder="Contact name"
               required
             />
           </div>
@@ -75,7 +75,7 @@ export function AddCreatorDialog({ onCreated }: { onCreated: () => void }) {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="creator@example.com"
+              placeholder="contact@example.com"
               required
             />
           </div>
@@ -103,7 +103,7 @@ export function AddCreatorDialog({ onCreated }: { onCreated: () => void }) {
               disabled={saving}
               className="primary-action"
             >
-              {saving ? "Adding\u2026" : "Add Creator"}
+              {saving ? "Adding\u2026" : "Add Contact"}
             </button>
           </div>
         </form>

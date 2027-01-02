@@ -150,21 +150,28 @@ class Negotiator:
         return self._get(negotiation_id)
 
     def agree(self, negotiation_id: str, actor: str, evidence: str = '') -> dict:
-        """Manually agree to current terms."""
+        """Manually agree to current terms by marking the last round as agreed."""
         with self.p.tx():
             neg = self._get(negotiation_id)
             if neg['status'] in ('agreed', 'closed'):
                 raise ValueError(f'Already {neg["status"]}')
             now = stamp().isoformat()
-            seq = self._next_seq(negotiation_id)
             last_round = self._last_round(negotiation_id)
-            amount = last_round['amount'] if last_round else 0
-            currency = last_round['currency'] if last_round else neg['budget_currency']
-            rid = 'RND-' + uuid.uuid4().hex[:12]
-            self.p.db.execute(
-                'INSERT INTO negotiation_rounds VALUES(?,?,?,?,?,?,?,?,?,?)',
-                (rid, negotiation_id, seq, 'agreed', amount, currency, actor, 'Manual agreement', evidence, now)
-            )
+            if last_round:
+                # Mark the existing last round as agreed rather than adding a duplicate round
+                self.p.db.execute(
+                    'UPDATE negotiation_rounds SET state=? WHERE id=?',
+                    ('agreed', last_round['id'])
+                )
+            else:
+                # No rounds yet — create a single agreed round
+                rid = 'RND-' + uuid.uuid4().hex[:12]
+                seq = self._next_seq(negotiation_id)
+                self.p.db.execute(
+                    'INSERT INTO negotiation_rounds VALUES(?,?,?,?,?,?,?,?,?,?)',
+                    (rid, negotiation_id, seq, 'agreed', 0,
+                     neg['budget_currency'], actor, 'Manual agreement', evidence, now)
+                )
             self.p.db.execute(
                 'UPDATE negotiations SET status=?,updated_at=? WHERE id=?',
                 ('agreed', now, negotiation_id)

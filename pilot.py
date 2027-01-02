@@ -526,15 +526,20 @@ class Pilot:
         return found
 
     def approve_action(self, ident: str, actor: str) -> dict:
-        """Dashboard shortcut: directly approve a pending action."""
+        """Dashboard shortcut: directly approve and mark a pending action as sent."""
         with self.tx():
             a = self.action(ident)
             if a['status'] != 'pending':
                 raise ValueError(f'Action is not pending (current status: {a["status"]})')
             now = stamp().isoformat()
             self.db.execute(
-                "UPDATE actions SET status='approved', approved_by=?, approved_at=? WHERE id=?",
+                "UPDATE actions SET status='sent', approved_by=?, approved_at=? WHERE id=?",
                 (actor, now, ident)
+            )
+            # Increment sent_count for all action kinds so the dashboard count stays accurate
+            self.db.execute(
+                'UPDATE creators SET sent_count=sent_count+1, last_sent=? WHERE id=?',
+                (now, a['creator'])
             )
             self.audit('dashboard_approved', {'action': ident, 'actor': actor})
         return self.action(ident)
