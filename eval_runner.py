@@ -256,7 +256,7 @@ def _default_classifier(text: str) -> str:
     for line in lower.splitlines():
         request = re.sub(r"\b(?:don't|do not|never) (?:unsubscribe|remove|take)\b", "", line)
         request = re.sub(r"\b(?:click|tap|link) (?:here )?to unsubscribe\b", "", request)
-        if _OPT_OUT.search(request):
+        if _OPT_OUT.search(request) or re.search(r'请勿再联系|不要再发邮件|退订邮件', request):
             return 'unsubscribe'
 
     if re.search(r'\b(?:bounce[ds]?|undeliverable|mailer-daemon|delivery (?:failed|failure)|'
@@ -264,31 +264,55 @@ def _default_classifier(text: str) -> str:
         return 'bounce'
     if re.search(r"\b(?:out of (?:the )?office|ooo|on vacation|away (?:from|on|until|through))\b", lower):
         return 'out_of_office'
-    if re.search(r"\b(?:decline|pass on|no thanks?|not interested|not a fit|fully booked|"
-                 r"isn't the right fit|not taking on)\b", lower):
+    reply = lower
+    lower = ' '.join(lower.split())
+    if re.search(r'(?:无法|不能|暂不|不再)(?:继续)?(?:推进|合作|接受|考虑)', lower):
         return 'declined'
-    # A firm offer beats an incidental reference to a past or optional call.
-    if rule_based_extract(lower, 'eval') is not None:
+    if re.search(r"\b(?:decline|pass on|(?:will|'ll) pass(?=[.,! ]|$)|no thanks?|not interested|not taking on|"
+                 r"(?:not|isn't|is not) (?:quite )?(?:the right|a good|a) fit|"
+                 r"(?:don't|do not) (?:feel|think).{0,70}\bfit|"
+                 r"(?:does not|doesn't|don't) (?:participate|engage) in paid|"
+                 r"(?:wouldn't|won't|would not) be possible|"
+                 r"(?:unable|won't be able) to (?:take|participate|proceed)|"
+                 r"(?:decided|chosen) not to (?:pursue|proceed|move forward))\b", lower):
+        return 'declined'
+
+    # Sharing rates and offering a single actionable price are distinct.
+    if (rule_based_extract(reply, 'eval') is not None
+            or re.search(r'\b(?:rates? (?:are|below)|here are (?:my|our|the) rates|'
+                         r'my rate card|my pricing is|asking prices below|'
+                         r'(?:see|attached|sharing).{0,40}rates? (?:here|attached|below|for))\b', lower)
+            or (re.search(r'\b\d+(?:[.,]\d+)?k\b', lower)
+                and re.search(r'\b(?:rates?|fees?|pricing|shorts?|reels?|tiktok|cross.post)\b', lower)
+                and 'budget' not in lower)):
         return 'rates_received'
-    if re.search(r'\b(?:meeting|call|schedule|reschedule|zoom|google meet|time slots?)\b', lower):
+    if 'fully booked' in lower:
+        return 'declined'
+    if re.search(r'\b(?:schedule|reschedule|move|book|arrange|jump on|hop on|'
+                 r'invite|discuss|set up|available for|can we|could we)\b.{0,75}'
+                 r'\b(?:meeting|call|zoom|google meet|time slots?)\b|'
+                 r'\b(?:zoom|meeting|calendar) invite\b|\btime slots?\b', lower):
         return 'meeting_request'
-    if re.search(r'\b(?:interested|love to|sounds great|count me in|happy to explore)\b', lower):
+    if re.search(r'\b(?:interested|love to|sounds (?:great|interesting)|count me in|'
+                 r'happy to (?:explore|move forward|discuss (?:a |the )?(?:potential )?(?:collaboration|partnership))|excited to (?:learn|work|join)|'
+                 r'love the opportunity|opportunity (?:for a collaboration|to collaborate)|'
+                 r'keen to|great (?:fit|alignment)|strong fit|'
+                 r'work(?:s)? (?:very )?well for (?:me|us|my)|'
+                 r'available for (?:the |this )?.{0,40}campaign)\b', lower):
         return 'interested'
-    if re.search(r'\b(?:here are my rates|my rate card|my pricing is|my rates are)\b', lower):
-        return 'rates_received'
     return 'uncertain'
 
 
 def _default_extractor(text: str) -> Optional[dict]:
     """Simple rule-based extractor for CI use."""
-    from extractor import rule_based_extract
-    result = rule_based_extract(text, 'eval')
+    from extractor import extract_primary_quote
+    result = extract_primary_quote(text)
     if result is None:
         return None
     return {
-        'amount': result.amount,
-        'currency': result.currency,
-        'scope': result.scope,
+        'amount': result[0],
+        'currency': result[1],
+        'scope': result[2],
     }
 
 
