@@ -1,9 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import useSWR from "swr";
-import { fetcher } from "@/lib/api";
-import type { Summary } from "@/lib/types";
+import { useSummary } from "@/lib/hooks/use-summary";
 import { usePipeline } from "@/lib/hooks/use-pipeline";
 import { PipelineBoard } from "@/components/crm/pipeline-board";
 import { OwnerFilter } from "@/components/crm/owner-filter";
@@ -53,11 +51,18 @@ function StatCard({
 export default function PipelinePage() {
   const [ownerFilter, setOwnerFilter] = useState("all");
   const { cards, metrics, owners, isLoading, teamLeaderboard, error, mutate } = usePipeline();
-  const { data: summary } = useSWR<Summary>("/api/pilot/summary", fetcher, {
-    refreshInterval: 10000,
-  });
+  const { data: summary, error: summaryError, mutate: reloadSummary } = useSummary();
+  if (error || isLoading) {
+    return (
+      <div className="space-y-8">
+        <h1 className="page-title">Pipeline</h1>
+        {error ? <LoadError resource="pipeline" retry={mutate} /> :
+          <PipelineBoard cards={[]} isLoading />}
+      </div>
+    );
+  }
 
-  const pendingCount = summary?.pending_decisions.length ?? 0;
+  const pendingCount = summary?.pending_decisions.length ?? "—";
   const filteredCards =
     ownerFilter === "all"
       ? cards
@@ -75,7 +80,7 @@ export default function PipelinePage() {
         <OwnerFilter owners={owners} value={ownerFilter} onChange={setOwnerFilter} />
       </div>
 
-      {error && <LoadError resource="pipeline" retry={mutate} />}
+      {summaryError && <LoadError resource="pending approvals" retry={reloadSummary} />}
 
       {/* Funnel metrics */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
@@ -146,7 +151,7 @@ export default function PipelinePage() {
       )}
 
       {/* Kanban board */}
-      {cards.length === 0 && !isLoading ? (
+      {cards.length === 0 ? (
         <Card className="rounded-2xl">
           <CardContent className="py-10 text-center">
             <p className="text-sm text-muted-foreground">

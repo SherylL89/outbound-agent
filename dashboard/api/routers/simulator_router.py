@@ -441,13 +441,15 @@ def populate_team_simulation(req: PopulateRequest = Body(default=PopulateRequest
                 budget = float(rng.randint(2000, 15000))
                 neg_created = ts(rng.randint(10, 25))
 
-                if stage == "negotiating":
-                    neg_status = rng.choice(["open", "quote_received", "counter_sent", "revised_received"])
-                    neg_updated = ts(rng.randint(7, 14) if is_overdue else rng.randint(1, 6))
-                elif stage == "meeting":
-                    neg_status = rng.choice(["open", "quote_received"])
-                    neg_updated = ts(rng.randint(5, 10))
+                if stage in ("negotiating", "meeting"):
+                    num_rounds = rng.randint(1, 3)
+                    neg_status = "counter_sent" if num_rounds == 2 else "quote_received"
+                    if stage == "meeting":
+                        neg_updated = ts(rng.randint(5, 10))
+                    else:
+                        neg_updated = ts(rng.randint(7, 14) if is_overdue else rng.randint(1, 6))
                 else:  # contracting / closed_won
+                    num_rounds = rng.randint(2, 4)
                     neg_status = "agreed"
                     neg_updated = ts(rng.randint(14, 30))
 
@@ -460,7 +462,6 @@ def populate_team_simulation(req: PopulateRequest = Body(default=PopulateRequest
                 )
 
                 # Negotiation rounds — fix ordering: use a fixed base so seq=1 is always oldest
-                num_rounds = rng.randint(1, 3) if stage == "negotiating" else rng.randint(2, 4)
                 round_states = ["quote", "counter", "revised", "agreed"]
                 neg_base_days = rng.randint(num_rounds * 2 + 2, 20)
                 for seq in range(1, num_rounds + 1):

@@ -1,5 +1,7 @@
 "use client";
 
+import { useRefreshCrm } from "@/lib/hooks/use-refresh-crm";
+
 import { useState } from "react";
 import { LoadError } from "@/components/crm/load-error";
 import Link from "next/link";
@@ -110,10 +112,7 @@ export default function ContactsPage() {
 
   const { data: allCreators, error: ownersError, mutate: reloadOwners } = useCreators();
 
-  function refreshContacts() {
-    mutate();
-    if (stage !== "all") reloadOwners();
-  }
+  const refreshContacts = useRefreshCrm();
 
   const creators: Creator[] = data ?? [];
 

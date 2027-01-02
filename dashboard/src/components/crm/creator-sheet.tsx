@@ -11,13 +11,7 @@ import {
 } from "@/components/ui/sheet";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { Creator } from "@/lib/types";
-
-type EnrichedCreator = Creator & {
-  actions?: any[];
-  events?: any[];
-  milestones?: any[];
-};
+import { LoadError } from "./load-error";
 
 function formatDate(value: string | null): string {
   if (!value) return "\u2014";
@@ -33,10 +27,7 @@ export function CreatorSheet({
   open: boolean;
   onClose: () => void;
 }) {
-  const { data: creator, isLoading } = useCreator(creatorId ?? "") as {
-    data: EnrichedCreator | undefined;
-    isLoading: boolean;
-  };
+  const { data: creator, isLoading, error, mutate } = useCreator(creatorId ?? "");
 
   const stage = creator?.workflow_stage ?? creator?.stage ?? "";
 
@@ -47,7 +38,9 @@ export function CreatorSheet({
           <SheetTitle>{creator?.name ?? "Contact"}</SheetTitle>
         </SheetHeader>
 
-        {isLoading ? (
+        {error ? (
+          <LoadError resource="contact" retry={mutate} />
+        ) : isLoading ? (
           <div className="space-y-3 mt-4">
             <Skeleton className="h-4 w-full" />
             <Skeleton className="h-4 w-3/4" />
@@ -90,7 +83,7 @@ export function CreatorSheet({
                   Recent Activity
                 </h4>
                 <div className="space-y-2">
-                  {creator.actions.slice(0, 5).map((a: any) => (
+                  {creator.actions.slice(0, 5).map((a) => (
                     <div
                       key={a.id}
                       className="rounded-lg border p-2 text-xs space-y-0.5"

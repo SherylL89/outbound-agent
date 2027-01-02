@@ -1,7 +1,7 @@
 "use client";
 
-import { useSWRConfig } from "swr";
-import { useState, useEffect, useMemo } from "react";
+import { useRefreshCrm } from "@/lib/hooks/use-refresh-crm";
+import { useState, useMemo } from "react";
 import { LoadError } from "@/components/crm/load-error";
 import Link from "next/link";
 import { useActions } from "@/lib/hooks/use-actions";
@@ -29,10 +29,8 @@ function formatDate(value: string | null): string {
 }
 
 function CreatorContext({ creatorId }: { creatorId: string }) {
-  const { data: creator } = useCreator(creatorId) as {
-    data: (Creator & { actions?: Action[] }) | undefined;
-  };
-
+  const { data: creator, error, mutate } = useCreator(creatorId);
+  if (error) return <LoadError resource="contact" retry={mutate} />;
   if (!creator) return null;
   const stage = creator.workflow_stage ?? creator.stage;
 
@@ -63,7 +61,7 @@ function CreatorContext({ creatorId }: { creatorId: string }) {
 }
 
 export default function InboxPage() {
-  const { mutate: globalMutate } = useSWRConfig();
+  const refreshCrm = useRefreshCrm();
   const [filter, setFilter] = useState<Filter>("pending");
   const [ownerFilter, setOwnerFilter] = useState("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -76,7 +74,7 @@ export default function InboxPage() {
   );
 
   // Fetch all creators to build owner map for filtering
-  const { data: allCreators } = useCreators();
+  const { data: allCreators, error: ownersError, mutate: reloadOwners } = useCreators();
   const creatorMap = useMemo(() => {
     const map = new Map<string, Creator>();
     if (allCreators) {
@@ -93,28 +91,17 @@ export default function InboxPage() {
     [allCreators],
   );
 
-  const allActions: Action[] = data ?? [];
-
   // Filter by owner (match action.creator → creator.owner)
   const actions = useMemo(() => {
+    const allActions = data ?? [];
     if (ownerFilter === "all") return allActions;
     return allActions.filter((a) => {
       const creator = creatorMap.get(a.creator);
       return creator?.owner === ownerFilter;
     });
-  }, [allActions, ownerFilter, creatorMap]);
+  }, [data, ownerFilter, creatorMap]);
 
-  useEffect(() => {
-    if (actions.length === 0) {
-      setSelectedId(null);
-      return;
-    }
-    if (!selectedId || !actions.find((a) => a.id === selectedId)) {
-      setSelectedId(actions[0].id);
-    }
-  }, [actions, selectedId]);
-
-  const selected = actions.find((a) => a.id === selectedId) ?? null;
+  const selected = actions.find((a) => a.id === selectedId) ?? actions[0];
 
   async function handleApprove(actionId: string) {
     setApproving(true);
@@ -125,15 +112,7 @@ export default function InboxPage() {
         method: "POST",
         body: JSON.stringify({ actor: "dashboard" }),
       });
-      await Promise.all([
-        mutate(),
-        globalMutate(
-          (key) => typeof key === "string" &&
-            (key.startsWith("/api/pilot/creators") || key === "/api/pilot/summary"),
-          undefined,
-          { revalidate: true },
-        ),
-      ]);
+      await refreshCrm();
     } catch {
       setFailedApproval(actionId);
     } finally {
@@ -172,6 +151,7 @@ export default function InboxPage() {
       </div>
 
       {/* Split view */}
+      {ownersError && <LoadError resource="owners" retry={reloadOwners} />}
       {error && <LoadError resource="actions" retry={mutate} />}
 
       {error && !data ? null : isLoading ? (
@@ -197,7 +177,7 @@ export default function InboxPage() {
             {actions.map((action) => (
               <button
                 key={action.id}
-                aria-pressed={action.id === selectedId}
+                aria-pressed={action.id === selected?.id}
                 className="w-full space-y-2 rounded-xl border bg-card p-4 text-left transition-colors hover:border-forest/50 aria-pressed:border-forest aria-pressed:bg-forest/5 aria-pressed:ring-1 aria-pressed:ring-forest"
                 onClick={() => setSelectedId(action.id)}
               >

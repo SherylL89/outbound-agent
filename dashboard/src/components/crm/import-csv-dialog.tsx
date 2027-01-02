@@ -11,36 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { Upload } from "lucide-react";
 
-interface ParsedContact {
-  name: string;
-  email: string;
-  batch: string;
-}
-
-function parseCSV(text: string): ParsedContact[] {
-  const lines = text.trim().split("\n");
-  if (lines.length < 2) return [];
-
-  const header = lines[0].toLowerCase().split(",").map((h) => h.trim());
-  const nameIdx = header.findIndex((h) => h === "name");
-  const emailIdx = header.findIndex((h) => h === "email");
-  const batchIdx = header.findIndex((h) => h === "batch");
-
-  if (nameIdx === -1 || emailIdx === -1) return [];
-
-  const contacts: ParsedContact[] = [];
-  for (let i = 1; i < lines.length; i++) {
-    const cols = lines[i].split(",").map((c) => c.trim());
-    if (cols[nameIdx] && cols[emailIdx]) {
-      contacts.push({
-        name: cols[nameIdx],
-        email: cols[emailIdx],
-        batch: batchIdx !== -1 ? cols[batchIdx] || "import" : "import",
-      });
-    }
-  }
-  return contacts;
-}
+import { parseCSV, type ParsedContact } from "@/lib/contact-csv";
 
 export function ImportCsvDialog({ onImported }: { onImported: () => void }) {
   const [open, setOpen] = useState(false);
@@ -48,23 +19,29 @@ export function ImportCsvDialog({ onImported }: { onImported: () => void }) {
   const [importing, setImporting] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<string | null>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
+  const readerRef = useRef<FileReader>(null);
 
   function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
+    readerRef.current?.abort();
+    setParsed([]);
     if (!file) return;
     setError("");
     setResult(null);
 
     const reader = new FileReader();
-    reader.onload = (ev) => {
-      const text = ev.target?.result as string;
-      const contacts = parseCSV(text);
-      if (contacts.length === 0) {
-        setError("No valid rows found. CSV must have 'name' and 'email' columns.");
-        return;
+    readerRef.current = reader;
+    reader.onerror = () => setError("Could not read the selected file.");
+    reader.onload = () => {
+      try {
+        const contacts = parseCSV(String(reader.result));
+        if (!contacts.length) {
+          setError("No valid rows found. CSV must have 'name' and 'email' columns.");
+        }
+        setParsed(contacts);
+      } catch {
+        setError("Invalid CSV. Check the quotation marks and column count.");
       }
-      setParsed(contacts);
     };
     reader.readAsText(file);
   }
@@ -80,14 +57,15 @@ export function ImportCsvDialog({ onImported }: { onImported: () => void }) {
       setResult(`Imported ${res.count} contacts`);
       setParsed([]);
       onImported();
-    } catch (err: any) {
-      setError(err.message || "Import failed");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Import failed");
     } finally {
       setImporting(false);
     }
   }
 
   function handleClose() {
+    readerRef.current?.abort();
     setOpen(false);
     setParsed([]);
     setError("");
@@ -116,7 +94,7 @@ export function ImportCsvDialog({ onImported }: { onImported: () => void }) {
           </p>
 
           <input
-            ref={fileRef}
+            disabled={importing}
             type="file"
             accept=".csv"
             onChange={handleFile}
@@ -153,7 +131,7 @@ export function ImportCsvDialog({ onImported }: { onImported: () => void }) {
             </div>
           )}
 
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
           {result && <p className="text-sm text-emerald-600">{result}</p>}
 
           <div className="flex justify-end gap-2">

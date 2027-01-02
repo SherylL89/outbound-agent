@@ -1,3 +1,4 @@
+import { computeStage } from "@/lib/workflow-stage";
 import useSWR from "swr";
 import { fetcher } from "@/lib/api";
 import type { Creator, Negotiation, Meeting, Contract } from "@/lib/types";
@@ -30,98 +31,50 @@ export interface TeamLeaderRow {
   closedWon: number;
 }
 
-/** Compute workflow stage from creator data + negotiation + meetings + contracts */
-export function computeStage(
-  creator: Creator,
-  negotiation: Negotiation | null,
-  meetings?: Meeting[],
-  contracts?: Contract[],
-): WorkflowStage {
-  // Signed/verified contract → closed_won
-  if (contracts?.some((c) => c.status === "signed" || c.status === "verified")) {
-    return "closed_won";
-  }
-
-  if (creator.stage === "closed") return "closed_lost";
-
-  // Active negotiation → check if contracting or negotiating
-  if (negotiation && negotiation.status !== "closed") {
-    if (negotiation.status === "agreed") return "contracting";
-    // Check for active meeting during negotiation
-    const activeMeeting = meetings?.find(
-      (m) => m.status === "proposed" || m.status === "confirmed",
-    );
-    if (activeMeeting) return "meeting";
-    return "negotiating";
-  }
-
-  // Active meeting (no negotiation or negotiation closed)
-  const activeMeeting = meetings?.find(
-    (m) => m.status === "proposed" || m.status === "confirmed",
-  );
-  if (activeMeeting) return "meeting";
-
-  // Map backend stage to workflow stage
-  if (creator.stage === "review_needed") return "replied";
-  if (creator.stage === "reply_received") return "replied";
-
-  // Sourced vs outreach_sent
-  if (creator.sent_count === 0) return "sourced";
-  if (creator.last_inbound) return "replied";
-
-  return "outreach_sent";
-}
-
 export function usePipeline() {
   const { data: creators, isLoading: creatorsLoading, error: creatorsError, mutate: mutateCreators } = useSWR<Creator[]>(
     "/api/pilot/creators",
     fetcher,
     { refreshInterval: 10000 },
   );
-  const { data: negotiations, isLoading: negsLoading, error: negotiationsError, mutate: mutateNegotiations } = useSWR<Negotiation[]>(
-    "/api/negotiations",
-    fetcher,
-    { refreshInterval: 10000 },
-  );
-  const { data: pendingMeetings, error: meetingsError, mutate: mutateMeetings } = useSWR<Meeting[]>(
-    "/api/meetings/pending",
-    fetcher,
+  // Enriched responses need no extra queries. Resolve legacy rows together so
+  // a closed contact cannot flash as lost while its contracts are loading.
+  const missing = creators?.filter((c) => !c.workflow_stage).map((c) => c.id) ?? [];
+  const fallback = useSWR(
+    missing.length ? ["/api/contracts/creator", missing] as const : null,
+    async ([base, ids]) => {
+      const [negotiations, meetings, contracts] = await Promise.all([
+        fetcher<Negotiation[]>("/api/negotiations"),
+        fetcher<Meeting[]>("/api/meetings/pending"),
+        Promise.all(ids.map((id) => fetcher<Contract[]>(`${base}/${encodeURIComponent(id)}`))),
+      ]);
+      return new Map(ids.map((id, index) => [id, {
+        // Negotiations are returned newest first.
+        negotiation: negotiations.find((n) => n.creator === id) ?? null,
+        meetings: meetings.filter((m) => m.creator === id),
+        contracts: contracts[index],
+      }]));
+    },
     { refreshInterval: 10000 },
   );
 
-  const isLoading = creatorsLoading || negsLoading;
-  const error = creatorsError || negotiationsError || meetingsError;
+  const isLoading = creatorsLoading || fallback.isLoading;
+  const error = creatorsError || fallback.error;
 
   function mutate() {
-    mutateCreators();
-    mutateNegotiations();
-    mutateMeetings();
-  }
-
-  // Build lookup maps
-  const negMap = new Map<string, Negotiation>();
-  if (negotiations) {
-    for (const n of negotiations) {
-      negMap.set(n.creator, n);
-    }
-  }
-
-  const meetingsMap = new Map<string, Meeting[]>();
-  if (pendingMeetings) {
-    for (const m of pendingMeetings) {
-      const list = meetingsMap.get(m.creator) ?? [];
-      list.push(m);
-      meetingsMap.set(m.creator, list);
-    }
+    void mutateCreators();
+    if (missing.length) void fallback.mutate();
   }
 
   // Build pipeline cards
   const cards: PipelineCard[] = [];
   if (creators) {
     for (const c of creators) {
-      const neg = negMap.get(c.id) ?? null;
-      const meetings = meetingsMap.get(c.id) ?? [];
-      const stage = c.workflow_stage ?? computeStage(c, neg, meetings);
+      const details = fallback.data?.get(c.id);
+      if (!c.workflow_stage && !details) continue;
+      const stage = c.workflow_stage ?? computeStage(
+        c, details?.negotiation ?? null, details?.meetings, details?.contracts,
+      );
 
       cards.push({
         id: c.id,

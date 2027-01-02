@@ -3,7 +3,7 @@ import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from api import deps
@@ -59,3 +59,17 @@ app.include_router(simulator_router.router, prefix="/api/simulator", tags=["simu
 app.include_router(evals_router.router, prefix="/api/evals", tags=["evals"])
 app.include_router(deploy_router.router, prefix="/api/deploy", tags=["deploy"])
 app.include_router(templates_router.router, prefix="/api/templates", tags=["templates"])
+
+
+@app.get("/api/health")
+def health():
+    """Verify the active CRM connection without returning customer or connection data."""
+    db = deps.get_pilot().db
+    query = "SELECT current_database() IS NOT NULL" if db.backend == "postgres" else "SELECT 1"
+    try:
+        ready = db.execute(query).fetchone()[0]
+    except Exception:
+        ready = False
+    if not ready:
+        raise HTTPException(status_code=503, detail="Database unavailable")
+    return {"status": "ok", "database": db.backend}

@@ -36,8 +36,8 @@ export function AddCreatorDialog({ onCreated }: { onCreated: () => void }) {
       setEmail("");
       setBatch("manual");
       onCreated();
-    } catch (err: any) {
-      setError(err.message || "Failed to create contact");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to create contact");
     } finally {
       setSaving(false);
     }

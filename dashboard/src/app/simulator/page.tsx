@@ -1,6 +1,6 @@
 "use client";
 
-import { useSWRConfig } from "swr";
+import { useRefreshCrm } from "@/lib/hooks/use-refresh-crm";
 import { useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -56,7 +56,7 @@ interface SimResult {
 }
 
 export default function SimulatorPage() {
-  const { mutate: globalMutate } = useSWRConfig();
+  const refreshCrm = useRefreshCrm();
   const [config, setConfig] = useState({
     campaign_id: "SIM-DASH",
     num_creators: 50,
@@ -82,11 +82,7 @@ export default function SimulatorPage() {
         body: JSON.stringify({}),
       });
       setCreated(data.created);
-      await globalMutate(
-        (key) => typeof key === "string" && key.startsWith("/api/pilot/"),
-        undefined,
-        { revalidate: true },
-      );
+      await refreshCrm();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to populate team data");
     } finally {
@@ -104,6 +100,7 @@ export default function SimulatorPage() {
         body: JSON.stringify(config),
       });
       setResult(res);
+      await refreshCrm();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Simulation failed");
     } finally {

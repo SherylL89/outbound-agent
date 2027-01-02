@@ -61,7 +61,7 @@ function useTimelineAction(path: string, onRefresh: () => void) {
         method: "POST",
         body: body ? JSON.stringify(body) : undefined,
       });
-      onRefresh();
+      await onRefresh();
     } catch (err) {
       setError(err instanceof Error && err.message ? err.message : "Action failed");
     } finally {
@@ -104,41 +104,35 @@ function NegotiationActions({
 }) {
   const { loading, error, submit: action } = useTimelineAction(`/api/negotiations/${negotiationId}`, onRefresh);
 
-  if (!isLatest) return null;
-  // negotiator.py writes round states: quote, counter, revised, agreed
-  if (!["quote", "revised", "counter"].includes(round.state)) return null;
+  if (!isLatest || !["quote", "revised"].includes(round.state)) return null;
 
   return (
     <div className="flex flex-wrap gap-2 mt-2">
       {error && <span role="alert" className="text-xs text-red-600">{error}</span>}
-      {(round.state === "quote" || round.state === "revised") && (
-        <>
-          <InlineButton
-            label="Agree"
-            onClick={() => action("agree", { actor: "dashboard" })}
-            disabled={loading}
-          />
-          <InlineButton
-            label="Counter"
-            onClick={() =>
-              action("counter", {
-                amount: round.amount * 0.9,
-                currency: round.currency,
-                actor: "dashboard",
-                notes: "Counter offer",
-              })
-            }
-            disabled={loading}
-          />
-          <InlineButton
-            label="Escalate"
-            onClick={() =>
-              action("escalate", { actor: "dashboard", reason: "Needs review" })
-            }
-            disabled={loading}
-          />
-        </>
-      )}
+      <InlineButton
+        label="Agree"
+        onClick={() => action("agree", { actor: "dashboard" })}
+        disabled={loading}
+      />
+      <InlineButton
+        label="Counter"
+        onClick={() =>
+          action("counter", {
+            amount: round.amount * 0.9,
+            currency: round.currency,
+            actor: "dashboard",
+            notes: "Counter offer",
+          })
+        }
+        disabled={loading}
+      />
+      <InlineButton
+        label="Escalate"
+        onClick={() =>
+          action("escalate", { actor: "dashboard", reason: "Needs review" })
+        }
+        disabled={loading}
+      />
     </div>
   );
 }
@@ -161,7 +155,9 @@ function MeetingActions({
         {slots.map((slot) => (
           <InlineButton
             key={slot}
-            label={`Confirm ${formatDate(slot)}`}
+            label={`Confirm ${new Date(slot).toLocaleString(undefined, {
+              dateStyle: "medium", timeStyle: "long",
+            })}`}
             onClick={() => action("confirm", { slot })}
             disabled={loading}
           />

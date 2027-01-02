@@ -1,6 +1,6 @@
 import useSWR from "swr";
 import { fetcher } from "@/lib/api";
-import type { Creator } from "@/lib/types";
+import type { Action, Creator, Milestone } from "@/lib/types";
 
 export function useCreators(stage?: string) {
   const params = stage ? `?stage=${stage}` : "";
@@ -10,5 +10,5 @@ export function useCreators(stage?: string) {
 }
 
 export function useCreator(id: string) {
-  return useSWR<Creator>(id ? `/api/pilot/creators/${id}` : null, fetcher);
+  return useSWR<Creator & { actions: Action[]; milestones: Milestone[] }>(id ? `/api/pilot/creators/${id}` : null, fetcher);
 }

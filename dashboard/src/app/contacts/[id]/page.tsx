@@ -1,6 +1,6 @@
 "use client";
 
-import { useSWRConfig } from "swr";
+import { useRefreshCrm } from "@/lib/hooks/use-refresh-crm";
 import { LoadError } from "@/components/crm/load-error";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -9,41 +9,23 @@ import { useNegotiationForCreator } from "@/lib/hooks/use-negotiations";
 import { useMeetingsForCreator } from "@/lib/hooks/use-meetings";
 import { useContractsForCreator } from "@/lib/hooks/use-contracts";
 import { useCreatorTimeline } from "@/lib/hooks/use-creator-timeline";
-import { computeStage } from "@/lib/hooks/use-pipeline";
+import { computeStage } from "@/lib/workflow-stage";
 import { WORKFLOW_STAGE_COLORS, WORKFLOW_STAGE_LABELS } from "@/lib/constants";
-import type { Creator, Action, Milestone } from "@/lib/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ActivityTimeline } from "@/components/crm/activity-timeline";
 import { StageStepper } from "@/components/crm/stage-stepper";
 import { QuickActions } from "@/components/crm/quick-actions";
-import { useCallback } from "react";
-
-type EnrichedCreator = Creator & {
-  actions?: Action[];
-  milestones?: Milestone[];
-};
-
-function formatDate(value: string | null | undefined): string {
-  if (!value) return "\u2014";
-  return new Date(value).toLocaleDateString();
-}
 
 export default function ContactDetailPage() {
-  const { mutate: globalMutate } = useSWRConfig();
-  const params = useParams();
-  const id = params.id as string;
+  const refreshCrm = useRefreshCrm();
+  const { id } = useParams<{ id: string }>();
 
-  const { data: creator, isLoading: creatorLoading, error, mutate: mutateCreator } = useCreator(id) as {
-    data: EnrichedCreator | undefined;
-    isLoading: boolean;
-    error?: Error;
-    mutate: () => void;
-  };
-  const { data: negotiation, isLoading: negLoading, mutate: mutateNeg } = useNegotiationForCreator(id);
-  const { data: meetings, isLoading: meetLoading, mutate: mutateMeet } = useMeetingsForCreator(id);
-  const { data: contracts, isLoading: contLoading, mutate: mutateCont } = useContractsForCreator(id);
+  const { data: creator, isLoading: creatorLoading, error, mutate: mutateCreator } = useCreator(id);
+  const { data: negotiation, isLoading: negLoading, error: negError, mutate: mutateNeg } = useNegotiationForCreator(id);
+  const { data: meetings, isLoading: meetLoading, error: meetError, mutate: mutateMeet } = useMeetingsForCreator(id);
+  const { data: contracts, isLoading: contLoading, error: contError, mutate: mutateCont } = useContractsForCreator(id);
 
   const actions = creator?.actions ?? [];
   const milestones = creator?.milestones ?? [];
@@ -59,20 +41,6 @@ export default function ContactDetailPage() {
   const isLoading = creatorLoading || negLoading || meetLoading || contLoading;
 
   const hasActiveNegotiation = !!negotiation && negotiation.status !== "closed";
-
-  const refreshAll = useCallback(() => {
-    mutateCreator();
-    mutateNeg();
-    mutateMeet();
-    mutateCont();
-    void globalMutate(
-      (key) => typeof key === "string" &&
-        (key === "/api/pilot/creators" || key.startsWith("/api/pilot/creators?") ||
-          key === "/api/pilot/summary"),
-      undefined,
-      { revalidate: true },
-    );
-  }, [globalMutate, mutateCreator, mutateNeg, mutateMeet, mutateCont]);
 
   if (creatorLoading) {
     return (
@@ -106,8 +74,10 @@ export default function ContactDetailPage() {
     );
   }
 
-  const workflowStage = creator.workflow_stage ??
-    computeStage(creator, negotiation ?? null, meetings ?? [], contracts ?? []);
+  const incomplete = negError || meetError || contError;
+  const workflowStage = creator.workflow_stage ?? (
+    isLoading || incomplete ? null : computeStage(creator, negotiation ?? null, meetings, contracts)
+  );
 
   return (
     <div className="space-y-6">
@@ -118,6 +88,10 @@ export default function ContactDetailPage() {
         </Link>
       </div>
       <h1 className="page-title break-words">{creator.name}</h1>
+
+      {negError && <LoadError resource="negotiation" retry={mutateNeg} />}
+      {meetError && <LoadError resource="meetings" retry={mutateMeet} />}
+      {contError && <LoadError resource="contracts" retry={mutateCont} />}
 
       {/* Two-column layout */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
@@ -135,11 +109,13 @@ export default function ContactDetailPage() {
                     <Skeleton key={i} className="h-14 w-full" />
                   ))}
                 </div>
+              ) : incomplete && !timeline.length ? (
+                <p className="text-sm text-muted-foreground">Activity unavailable.</p>
               ) : (
                 <ActivityTimeline
                   entries={timeline}
-                  negotiationId={negotiation?.id}
-                  onRefresh={refreshAll}
+                  negotiationId={!negError && negotiation?.status === "quote_received" ? negotiation.id : undefined}
+                  onRefresh={refreshCrm}
                 />
               )}
             </CardContent>
@@ -172,10 +148,11 @@ export default function ContactDetailPage() {
               </div>
               <div className="flex justify-between gap-4 text-right [overflow-wrap:anywhere] [&>span:first-child]:shrink-0">
                 <span className="text-muted-foreground">Stage</span>
-                <Badge className={WORKFLOW_STAGE_COLORS[workflowStage] ?? ""}>
-                  {WORKFLOW_STAGE_LABELS[workflowStage] ??
-                    workflowStage.replace(/_/g, " ")}
-                </Badge>
+                {workflowStage ? (
+                  <Badge className={WORKFLOW_STAGE_COLORS[workflowStage]}>
+                    {WORKFLOW_STAGE_LABELS[workflowStage]}
+                  </Badge>
+                ) : <span>{isLoading ? "Loading…" : "Unavailable"}</span>}
               </div>
               <div className="flex justify-between gap-4 text-right [overflow-wrap:anywhere] [&>span:first-child]:shrink-0">
                 <span className="text-muted-foreground">Emails Sent</span>
@@ -188,27 +165,31 @@ export default function ContactDetailPage() {
             </CardContent>
           </Card>
 
-          {/* Stage stepper */}
-          <Card className="rounded-2xl">
-            <CardHeader>
-              <CardTitle className="text-lg">Workflow Stage</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <StageStepper currentStage={workflowStage} />
-            </CardContent>
-          </Card>
+          {workflowStage && (
+            <>
+              {/* Stage stepper */}
+              <Card className="rounded-2xl">
+                <CardHeader>
+                  <CardTitle className="text-lg">Workflow Stage</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <StageStepper currentStage={workflowStage} />
+                </CardContent>
+              </Card>
 
-          {/* Quick Actions */}
-          <Card className="rounded-2xl">
-            <CardContent>
-              <QuickActions
-                creatorId={id}
-                currentStage={workflowStage}
-                hasActiveNegotiation={hasActiveNegotiation}
-                onRefresh={refreshAll}
-              />
-            </CardContent>
-          </Card>
+              {/* Quick Actions */}
+              <Card className="rounded-2xl">
+                <CardContent>
+                  <QuickActions
+                    creatorId={id}
+                    currentStage={workflowStage}
+                    hasActiveNegotiation={hasActiveNegotiation || negLoading || !!negError}
+                    onRefresh={refreshCrm}
+                  />
+                </CardContent>
+              </Card>
+            </>
+          )}
         </div>
       </div>
     </div>

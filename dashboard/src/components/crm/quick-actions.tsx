@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState } from "react";
 import { apiFetch } from "@/lib/api";
 import type { WorkflowStage } from "@/lib/constants";
 import { useNegotiationForCreator } from "@/lib/hooks/use-negotiations";
@@ -215,41 +215,19 @@ function ContractDialog({
   onDone: () => void;
 }) {
   const [kind, setKind] = useState<"nda" | "contract">("contract");
-  const [amount, setAmount] = useState("");
-  const [currency, setCurrency] = useState("USD");
+  const [editedAmount, setAmount] = useState<string>();
+  const [editedCurrency, setCurrency] = useState<string>();
   const [terms, setTerms] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [prefilledNegId, setPrefilledNegId] = useState<string | null>(null);
 
   const { data: negotiation } = useNegotiationForCreator(creatorId);
-  const hasPrefilledRef = useRef(false);
-
-  // Reset form when dialog closes
-  useEffect(() => {
-    if (!open) {
-      hasPrefilledRef.current = false;
-      setAmount("");
-      setCurrency("USD");
-      setKind("contract");
-      setTerms("");
-      setError(null);
-      setPrefilledNegId(null);
-    }
-  }, [open]);
-
-  // Pre-fill from agreed negotiation when dialog opens (or once negotiation data arrives)
-  useEffect(() => {
-    if (open && !hasPrefilledRef.current && negotiation?.status === "agreed" && negotiation.rounds?.length) {
-      const agreedRound = [...negotiation.rounds].reverse().find((r) => r.state === "agreed");
-      if (agreedRound) {
-        setAmount(String(agreedRound.amount));
-        setCurrency(agreedRound.currency);
-        setPrefilledNegId(negotiation.id);
-        hasPrefilledRef.current = true;
-      }
-    }
-  }, [open, negotiation]);
+  const agreedRound = negotiation?.status === "agreed"
+    ? negotiation.rounds?.slice().reverse().find((r) => r.state === "agreed")
+    : undefined;
+  const prefilledNegId = agreedRound ? negotiation?.id : undefined;
+  const amount = editedAmount ?? (agreedRound ? String(agreedRound.amount) : "");
+  const currency = editedCurrency ?? agreedRound?.currency ?? "USD";
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -264,7 +242,7 @@ function ContractDialog({
           amount: amount ? parseFloat(amount) : null,
           currency,
           terms: terms.trim() ? { notes: terms.trim() } : null,
-          negotiation_id: prefilledNegId ?? undefined,
+          negotiation_id: prefilledNegId,
         }),
       });
       onClose();
@@ -468,12 +446,14 @@ export function QuickActions({
         onClose={() => setMeetOpen(false)}
         onDone={onRefresh}
       />
-      <ContractDialog
-        creatorId={creatorId}
-        open={contractOpen}
-        onClose={() => setContractOpen(false)}
-        onDone={onRefresh}
-      />
+      {contractOpen && (
+        <ContractDialog
+          creatorId={creatorId}
+          open
+          onClose={() => setContractOpen(false)}
+          onDone={onRefresh}
+        />
+      )}
     </div>
   );
 }
