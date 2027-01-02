@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from typing import Optional
-from api.deps import get_contracts
+from api.deps import get_contracts, get_negotiator
 
 router = APIRouter()
 
@@ -14,6 +14,7 @@ class DraftRequest(BaseModel):
     terms: Optional[dict] = None
     template_id: str = ""
     template_fingerprint: str = ""
+    negotiation_id: Optional[str] = None
 
 
 class VerifyRequest(BaseModel):
@@ -37,8 +38,21 @@ def get_contract(contract_id: str):
 @router.post("")
 def draft(req: DraftRequest):
     try:
+        amount = req.amount
+        currency = req.currency
+        # Auto-fill amount/currency from agreed negotiation if not explicitly provided
+        if req.negotiation_id and amount is None:
+            neg = get_negotiator().status(req.negotiation_id)
+            if neg.get("status") == "agreed" and neg.get("rounds"):
+                agreed_round = next(
+                    (r for r in reversed(neg["rounds"]) if r["state"] == "agreed"),
+                    None,
+                )
+                if agreed_round:
+                    amount = agreed_round["amount"]
+                    currency = agreed_round["currency"]
         return get_contracts().draft(
-            req.creator, req.kind, req.amount, req.currency,
+            req.creator, req.kind, amount, currency,
             req.terms, req.template_id, req.template_fingerprint,
         )
     except ValueError as e:

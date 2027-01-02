@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { apiFetch } from "@/lib/api";
 import type { WorkflowStage } from "@/lib/constants";
+import { useNegotiationForCreator } from "@/lib/hooks/use-negotiations";
 import {
   Dialog,
   DialogContent,
@@ -219,6 +220,36 @@ function ContractDialog({
   const [terms, setTerms] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [prefilledNegId, setPrefilledNegId] = useState<string | null>(null);
+
+  const { data: negotiation } = useNegotiationForCreator(creatorId);
+  const hasPrefilledRef = useRef(false);
+
+  // Reset form when dialog closes
+  useEffect(() => {
+    if (!open) {
+      hasPrefilledRef.current = false;
+      setAmount("");
+      setCurrency("USD");
+      setKind("contract");
+      setTerms("");
+      setError(null);
+      setPrefilledNegId(null);
+    }
+  }, [open]);
+
+  // Pre-fill from agreed negotiation when dialog opens (or once negotiation data arrives)
+  useEffect(() => {
+    if (open && !hasPrefilledRef.current && negotiation?.status === "agreed" && negotiation.rounds?.length) {
+      const agreedRound = [...negotiation.rounds].reverse().find((r) => r.state === "agreed");
+      if (agreedRound) {
+        setAmount(String(agreedRound.amount));
+        setCurrency(agreedRound.currency);
+        setPrefilledNegId(negotiation.id);
+        hasPrefilledRef.current = true;
+      }
+    }
+  }, [open, negotiation]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -233,6 +264,7 @@ function ContractDialog({
           amount: amount ? parseFloat(amount) : null,
           currency,
           terms: terms.trim() ? { notes: terms.trim() } : null,
+          negotiation_id: prefilledNegId ?? undefined,
         }),
       });
       onClose();
@@ -272,12 +304,26 @@ function ContractDialog({
             </div>
           </div>
           <div className="space-y-2">
-            <label className="text-sm font-medium">Amount</label>
+            <label className="text-sm font-medium">
+              Amount
+              {prefilledNegId && (
+                <span className="ml-2 text-xs font-normal text-muted-foreground">
+                  (pre-filled from agreed negotiation)
+                </span>
+              )}
+            </label>
             <Input
               type="number"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               placeholder="Optional"
+            />
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Currency</label>
+            <Input
+              value={currency}
+              onChange={(e) => setCurrency(e.target.value)}
             />
           </div>
           <div className="space-y-2">

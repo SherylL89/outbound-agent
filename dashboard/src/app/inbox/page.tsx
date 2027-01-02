@@ -13,6 +13,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { OwnerFilter } from "@/components/crm/owner-filter";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 const FILTERS = ["pending", "all", "approved", "sent"] as const;
 type Filter = (typeof FILTERS)[number];
@@ -63,6 +69,7 @@ export default function InboxPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [approving, setApproving] = useState(false);
   const [failedApproval, setFailedApproval] = useState<string | null>(null);
+  const [confirmingAction, setConfirmingAction] = useState<Action | null>(null);
 
   const { data, isLoading, error, mutate } = useActions(
     filter === "all" ? undefined : filter,
@@ -112,6 +119,7 @@ export default function InboxPage() {
   async function handleApprove(actionId: string) {
     setApproving(true);
     setFailedApproval(null);
+    setConfirmingAction(null);
     try {
       await apiFetch(`/api/pilot/actions/${actionId}/approve`, {
         method: "POST",
@@ -316,7 +324,7 @@ export default function InboxPage() {
                           <span role="alert" className="text-xs text-red-600">Failed to approve action.</span>
                         )}
                         <button
-                          onClick={() => handleApprove(selected.id)}
+                          onClick={() => setConfirmingAction(selected)}
                           disabled={approving}
                           className="primary-action"
                         >
@@ -335,6 +343,76 @@ export default function InboxPage() {
           </div>
         </div>
       )}
+
+      {/* Approval confirmation dialog */}
+      <Dialog
+        open={confirmingAction !== null}
+        onOpenChange={(o) => !o && setConfirmingAction(null)}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Confirm Approval</DialogTitle>
+          </DialogHeader>
+          {confirmingAction && (() => {
+            let parsed: Record<string, string> | null = null;
+            try { parsed = JSON.parse(confirmingAction.payload); } catch { /* not JSON */ }
+            const creatorName = creatorMap.get(confirmingAction.creator)?.name ?? confirmingAction.creator;
+            return (
+              <div className="space-y-4">
+                <p className="text-sm text-muted-foreground">
+                  You are about to approve the following action. Please confirm you have reviewed the content.
+                </p>
+                <div className="rounded-lg border bg-muted/30 px-4 py-3 space-y-1 text-sm">
+                  <div className="flex gap-2">
+                    <span className="text-muted-foreground w-16 shrink-0">Contact:</span>
+                    <span className="font-medium">{creatorName}</span>
+                  </div>
+                  <div className="flex gap-2">
+                    <span className="text-muted-foreground w-16 shrink-0">Kind:</span>
+                    <span>{confirmingAction.kind.replace(/_/g, " ")}</span>
+                  </div>
+                  {parsed?.subject && (
+                    <div className="flex gap-2">
+                      <span className="text-muted-foreground w-16 shrink-0">Subject:</span>
+                      <span className="font-semibold">{parsed.subject}</span>
+                    </div>
+                  )}
+                  {parsed?.to && (
+                    <div className="flex gap-2">
+                      <span className="text-muted-foreground w-16 shrink-0">To:</span>
+                      <span>{parsed.to}</span>
+                    </div>
+                  )}
+                  <div className="flex gap-2">
+                    <span className="text-muted-foreground w-16 shrink-0">Version:</span>
+                    <span>v{confirmingAction.version} · {confirmingAction.hash.slice(0, 12)}</span>
+                  </div>
+                </div>
+                {failedApproval === confirmingAction.id && (
+                  <p role="alert" className="text-xs text-red-600">Failed to approve action.</p>
+                )}
+                <div className="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setConfirmingAction(null)}
+                    className="rounded-lg px-4 py-2 text-sm text-muted-foreground hover:bg-muted"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleApprove(confirmingAction.id)}
+                    disabled={approving}
+                    className="primary-action disabled:opacity-50"
+                  >
+                    {approving ? "Approving\u2026" : "Yes, Approve"}
+                  </button>
+                </div>
+              </div>
+            );
+          })()}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
